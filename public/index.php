@@ -45,9 +45,16 @@ $html = preg_replace('/<head>/', '<head><base href="/">', $html, 1);
 try {
     require_once dirname(__DIR__) . '/app/lib.php';
     agenda_aplicar();
-    $st = cfg()['status'];
+    $c = cfg(); $st = $c['status'];
     $og = $st === 'aberta' ? ['Votação aberta', 'Vote nos seus representantes da CIPA pelo celular. O voto é secreto.', 'og-votacao.jpg']
         : ($st === 'encerrada' ? ['Votação encerrada', 'Obrigado por participar! O resultado sai no edital da comissão eleitoral.', 'og-encerrada.jpg'] : null);
+    // inscrições já fechadas e votação marcada: a prévia anuncia o dia da votação
+    if (!$og && $c['votoInicio'] !== '' && in_array(insc_situacao($c), ['depois', 'desabilitada'], true)) {
+        $ini = strtotime($c['votoInicio']);
+        $og = ['Votação dia ' . date('d/m', $ini),
+               'Vote nos seus representantes da CIPA pelo celular, a partir das ' . preg_replace('/h00$/', 'h', date('G\hi', $ini)) . '. O voto é secreto.',
+               'og-votacao-dia.jpg'];
+    }
     if ($og) $html = str_replace(
         ['content="CIPA 2026 · Inscrições abertas"', 'content="Candidate-se à CIPA pelo celular, em poucos minutos."', 'og-cipa.jpg', 'redentorhub.com.br/inscricao"'],
         ['content="CIPA 2026 · ' . $og[0] . '"', 'content="' . $og[1] . '"', $og[2], 'redentorhub.com.br/"'], $html);
