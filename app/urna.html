@@ -1195,6 +1195,14 @@ function adminRender(){
   ({painel:tabPainel,candidatos:tabCandidatos,eleitores:tabEleitores,apuracao:tabApuracao,registro:tabRegistro,auditoria:tabAuditoria})[A.tab]();
 }
 
+/* votos por link de divulgação (WhatsApp, e-mail, RS, tablet) */
+function canaisHtml(cs){
+  if(!cs||!cs.length) return "";
+  var tv=cs.reduce(function(a,x){return a+x.votos;},0);
+  var rows=cs.map(function(x){ var pp=pct(x.votos,tv); return '<tr><td><b>'+esc(x.nome)+'</b></td><td class="mono" style="text-align:right">'+(x.acessos===null?(x.canal==="direto"||x.canal==="tablet"?"—":"0"):x.acessos)+'</td><td class="mono" style="text-align:right">'+x.votos+'</td><td style="min-width:140px"><div class="sb" style="grid-template-columns:1fr auto"><span class="tr"><i style="width:'+pp.toFixed(1)+'%"></i></span><span class="mono small">'+fmtPct(pp)+'</span></div></td></tr>'; }).join("");
+  return '<div class="sect"><h3>Votos por link</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Link</th><th style="text-align:right">Acessos</th><th style="text-align:right">Votos</th><th>% dos votos</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p class="muted small" style="margin:6px 0 0">Acessos = vezes que o link foi aberto. Votos = quem votou depois de chegar por aquele link. Em quem a pessoa votou nunca é registrado.</p></div>';
+}
 /* bloco que se atualiza sozinho: números, participação e lotações */
 function painelVivo(d){
   var c=d.cfg, apt=d.eleitores.length, vot=d.votantes, p=pct(vot,apt);
@@ -1210,6 +1218,7 @@ function painelVivo(d){
       '<div class="meter" aria-hidden="true"><i style="width:'+Math.min(100,p).toFixed(1)+'%"></i><b style="left:50%"></b></div>'+
       '<div class="meter-lbl"><span>0%</span><span>mínimo 50% (NR-5)</span><span>100%</span></div>'+
       (c.status==="aberta"?'<p class="muted small" style="margin:12px 0 0">Os votos por candidato ficam lacrados até o encerramento. Durante a votação a comissão acompanha apenas a participação.</p>':'')+'</div></div>'+
+    canaisHtml(d.canais)+
     '<div class="sect"><h3>Participação por Lotação</h3><div class="card pad setor-bars">'+(comLot?sb:'<span class="muted">A lotação aparece aqui depois que o cadastro de colaboradores for carregado com a coluna Lotação.</span>')+'</div></div>';
 }
 /* atualização ao vivo do Painel (a cada 15 s, só com a aba visível) */
@@ -1901,7 +1910,7 @@ function tabRegistro(){
 /* ---------- auditoria ----------
    Participação (quem votou, quando, de onde), alertas, zerésima, boletim e registro.
    O voto individual não existe no banco: nada aqui liga matrícula a candidato. */
-function origemVoto(v){ return v.totem ? "Totem" : (v.disp||"—"); }
+function origemVoto(v){ return (v.totem ? "Totem" : (v.disp||"—")) + (v.canal ? " · link: "+v.canal : ""); }
 function nivelTxt(n){ return {alto:"Atenção",medio:"Conferir",info:"Informativo"}[n]||n; }
 function tabAuditoria(){
   $("#tabBody").innerHTML='<div class="loading">Carregando auditoria…</div>';

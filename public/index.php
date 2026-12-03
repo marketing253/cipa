@@ -32,6 +32,14 @@ if ($p === 'foto-cand') {
     exit;
 }
 if ($p === 'admin') $p = 'comissao';
+// links de divulgação: guardam por qual link a pessoa chegou (cookie de 1 dia) e abrem a urna normal
+if ($p === 'whats' || $p === 'whatsapp' || $p === 'email' || $p === 'e-mail' || $p === 'rs') {
+    $canal = ['whatsapp' => 'whats', 'e-mail' => 'email'][$p] ?? $p;
+    setcookie('cipa_canal', $canal, ['expires' => time() + 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax']);
+    try { require_once dirname(__DIR__) . '/app/lib.php'; canal_registrar_acesso($canal); }
+    catch (Throwable $e) { error_log('[urna-cipa] canal: ' . $e->getMessage()); }
+    $p = '';
+}
 if (!in_array($p, ['', 'comissao', 'inscricao', 'foto', 'totem'], true)) {
     header('Location: /', true, 302);
     exit;

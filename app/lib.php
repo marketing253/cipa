@@ -55,10 +55,11 @@ function db(): PDO {
         CREATE TABLE IF NOT EXISTS sessoes (token TEXT PRIMARY KEY, tipo TEXT NOT NULL, ref TEXT, expira INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS fotos (token TEXT PRIMARY KEY, foto TEXT, expira INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS falhas (ip TEXT, em INTEGER);
+        CREATE TABLE IF NOT EXISTS canal_acessos (canal TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
     SQL);
     // auditoria (08/10/2026): de onde cada matrícula votou — nunca em quem
     $cols = array_column($pdo->query('PRAGMA table_info(eleitores)')->fetchAll(), 'name');
-    foreach (['voto_ip' => 'TEXT', 'voto_disp' => 'TEXT', 'voto_aparelho' => 'TEXT', 'voto_totem' => 'INTEGER'] as $c => $tipo)
+    foreach (['voto_ip' => 'TEXT', 'voto_disp' => 'TEXT', 'voto_aparelho' => 'TEXT', 'voto_totem' => 'INTEGER', 'voto_canal' => 'TEXT'] as $c => $tipo)
         if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE eleitores ADD COLUMN $c $tipo");
     // pedido de nova foto feito pela comissão (27/10/2026)
     $cols = array_column($pdo->query('PRAGMA table_info(candidatos)')->fetchAll(), 'name');
@@ -219,6 +220,7 @@ function admin_data(): array {
         'urlApp' => url_base(),
         'podeZerar' => getenv('CIPA_PERMITIR_ZERAR') === '1',
         'agora' => agora_local(), 'inscSituacao' => insc_situacao(cfg()),
+        'canais' => canais_estat(),
     ];
 }
 
@@ -265,6 +267,27 @@ function aparelho_desc(string $ua): string {
         str_contains($ua, 'CriOS') || str_contains($ua, 'Chrome') => 'Chrome', str_contains($ua, 'Safari') => 'Safari', default => 'navegador',
     };
     return "$so · $nav";
+}
+
+/* ---------- links de divulgação (03/12/2026): /whats, /email, /rs; o tablet é o /totem ----------
+   Conta quantas vezes cada link foi aberto e por qual link cada pessoa votou (nunca em quem). */
+const CANAIS = ['whats' => 'WhatsApp', 'email' => 'E-mail', 'rs' => 'RS', 'tablet' => 'Tablet', 'direto' => 'Sem link (direto)'];
+function canal_atual(): string {
+    $c = (string)($_COOKIE['cipa_canal'] ?? '');
+    return isset(CANAIS[$c]) && $c !== 'tablet' && $c !== 'direto' ? $c : 'direto';
+}
+function canal_registrar_acesso(string $c): void {
+    $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if (preg_match('/WhatsApp|facebookexternalhit|Facebot|bot|crawler|spider|preview|Slack|Telegram|Discord|Google-|curl|wget/i', $ua)) return;   // prévia do link não é acesso
+    db()->prepare('INSERT INTO canal_acessos(canal,n) VALUES(?,1) ON CONFLICT(canal) DO UPDATE SET n=n+1')->execute([$c]);
+}
+function canais_estat(): array {
+    $p = db();
+    $ac = $p->query('SELECT canal,n FROM canal_acessos')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $vo = $p->query("SELECT COALESCE(voto_canal,'direto') c, COUNT(*) n FROM eleitores WHERE votou=1 GROUP BY c")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $r = [];
+    foreach (CANAIS as $k => $nome) $r[] = ['canal' => $k, 'nome' => $nome, 'acessos' => isset($ac[$k]) ? (int)$ac[$k] : null, 'votos' => (int)($vo[$k] ?? 0)];
+    return $r;
 }
 
 /* =================== chamadas do front-end =================== */
@@ -334,9 +357,10 @@ function api_votar($t, $n, $totem = false, $aparelho = ''): array {
         $ins = $p->prepare('INSERT OR IGNORE INTO votos(id,voto) VALUES(?,?)');
         do { $ins->execute([rand_code(12), $n]); } while ($ins->rowCount() === 0);
         $comp = rand_code(4) . '-' . rand_code(4); $em = agora();
-        $p->prepare('UPDATE eleitores SET votou=1, votou_em=?, comprovante=?, voto_ip=?, voto_disp=?, voto_aparelho=?, voto_totem=? WHERE matricula=?')
+        $p->prepare('UPDATE eleitores SET votou=1, votou_em=?, comprovante=?, voto_ip=?, voto_disp=?, voto_aparelho=?, voto_totem=?, voto_canal=? WHERE matricula=?')
           ->execute([$em, $comp, ip(), aparelho_desc((string)($_SERVER['HTTP_USER_AGENT'] ?? '')),
-                     substr(preg_replace('/[^A-Za-z0-9]/', '', (string)$aparelho), 0, 16), $totem === true ? 1 : 0, $mat]);
+                     substr(preg_replace('/[^A-Za-z0-9]/', '', (string)$aparelho), 0, 16), $totem === true ? 1 : 0,
+                     $totem === true ? 'tablet' : canal_atual(), $mat]);
         $p->prepare('DELETE FROM sessoes WHERE token=?')->execute([$t]);
         $p->exec('COMMIT');
         return ['comprovante' => $comp, 'em' => $em];
@@ -488,7 +512,7 @@ function mudar_status(string $s, string $quem = 'Comissão'): void {
             if ($cur === 'preparacao') {
                 if (!$p->query('SELECT COUNT(*) FROM candidatos')->fetchColumn()) falha('Cadastre ao menos um candidato.');
                 if (!$p->query('SELECT COUNT(*) FROM eleitores')->fetchColumn()) falha('Importe a lista de eleitores.');
-                $p->exec('DELETE FROM votos'); $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL');
+                $p->exec('DELETE FROM votos'); $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL,voto_canal=NULL');
                 $cfg['abertura'] = agora(); registrar('Votação aberta', 'Zerésima emitida: 0 votos na urna', $quem);
             } elseif ($cur === 'encerrada') {
                 $cfg['hash'] = ''; $cfg['encerramento'] = '';
@@ -509,7 +533,7 @@ function mudar_status(string $s, string $quem = 'Comissão'): void {
         } elseif ($s === 'preparacao') {
             if ($cur === 'aberta' || getenv('CIPA_PERMITIR_ZERAR') !== '1')
                 falha('Zerar a urna não é permitido na eleição oficial.');
-            $p->exec('DELETE FROM votos'); $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL');
+            $p->exec('DELETE FROM votos'); $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL,voto_canal=NULL');
             $cfg = array_merge($cfg, ['status' => 'preparacao', 'hash' => '', 'abertura' => '', 'encerramento' => '']);
             registrar('Urna zerada (modo de teste)', '', $quem);
         } else falha('Situação inválida.');
@@ -694,11 +718,12 @@ function inscrito_dados($m): array {
 function api_auditoria($t): array {
     exige_admin($t);
     $p = db(); $cfg = cfg();
-    $vot = $p->query('SELECT matricula,nome,setor,votou_em,comprovante,voto_ip,voto_disp,voto_aparelho,voto_totem
+    $vot = $p->query('SELECT matricula,nome,setor,votou_em,comprovante,voto_ip,voto_disp,voto_aparelho,voto_totem,voto_canal
                       FROM eleitores WHERE votou=1 ORDER BY votou_em')->fetchAll();
     $vot = array_map(fn($e) => ['matricula' => $e['matricula'], 'nome' => $e['nome'], 'setor' => (string)$e['setor'],
         'em' => (string)$e['votou_em'], 'comprovante' => (string)$e['comprovante'], 'ip' => (string)$e['voto_ip'],
-        'disp' => (string)$e['voto_disp'], 'aparelho' => (string)$e['voto_aparelho'], 'totem' => (bool)$e['voto_totem']], $vot);
+        'disp' => (string)$e['voto_disp'], 'aparelho' => (string)$e['voto_aparelho'], 'totem' => (bool)$e['voto_totem'],
+        'canal' => CANAIS[(string)($e['voto_canal'] ?: 'direto')] ?? 'Sem link (direto)'], $vot);
 
     $alertas = [];
     $porAp = []; $porIp = [];
@@ -739,7 +764,7 @@ function api_recomecar($t, $tudo): array {
             $p->exec('DELETE FROM eleitores'); $p->exec('DELETE FROM candidatos'); $p->exec('DELETE FROM fotos');
             $p->exec('DELETE FROM log'); kv_set('atas', []);
         } else {
-            $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL');
+            $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL,voto_canal=NULL');
         }
         $c = array_merge(cfg(), ['status' => 'preparacao', 'hash' => '', 'abertura' => '', 'encerramento' => '']);
         // datas já vencidas reabririam/fechariam na hora: limpa o que ficou no passado
