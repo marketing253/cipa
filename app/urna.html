@@ -2169,6 +2169,21 @@ function tabEleitores(){
   $("#impPaste").onclick=function(){ preview(parseEleitores($("#impTxt").value)); };
 }
 
+/* imprime só a ata, numa janela própria (o window.print() da página levava tudo junto) */
+function imprimirAta(txt,cfg){
+  var c=cfg||{}, li=document.querySelector(".mark img"), logo=li?li.src:"";
+  var html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ata de apuração · '+esc(c.titulo||"Eleição da CIPA")+'</title><style>'+
+    '@page{size:A4;margin:18mm 16mm}'+
+    'body{font-family:"Segoe UI",Arial,sans-serif;color:#141a2b;margin:0 auto;max-width:780px;padding:20px}'+
+    'header{display:flex;align-items:center;gap:16px;border-bottom:2px solid #141a2b;padding-bottom:10px;margin-bottom:18px}header img{height:46px}'+
+    'header b{font-size:15px}header span{font-size:12px;color:#5b6275}'+
+    'pre{font-family:Consolas,"Courier New",monospace;font-size:11.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin:0}'+
+    '@media print{body{padding:0;max-width:none}}</style></head><body>'+
+    '<header>'+(logo?'<img src="'+esc(logo)+'" alt="">':'')+'<div><b>'+esc(c.titulo||"Eleição da CIPA")+'</b><br><span>'+esc([c.gestao,c.empresa].filter(Boolean).join(" · "))+'</span></div></header>'+
+    '<pre>'+esc(txt)+'</pre></body></html>';
+  var w=window.open("","_blank"); if(!w){ toast("O navegador bloqueou a nova janela. Permita pop-ups para este site."); return; }
+  w.document.open(); w.document.write(html); w.document.close(); setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },400);
+}
 function ataTexto(r){
   var c=r.cfg, L=[];
   L.push("ATA DE APURAÇÃO — "+(c.titulo||"ELEIÇÃO CIPA").toUpperCase());
@@ -2233,12 +2248,12 @@ function tabApuracao(){
     '<div class="sect no-present"><div class="note '+(r.integridade?'ok':'bad')+'">'+(r.integridade?'Conferência aprovada: '+r.total+' votos na urna = '+r.votantes+' colaboradores na lista de votantes.':'Divergência: '+r.total+' votos na urna e '+r.votantes+' votantes. Registre em ata e verifique o log.')+
       '<br><span class="small mono" style="word-break:break-all">Hash da urna: '+esc(r.cfg.hash||"—")+'</span></div></div>'+
     '<div class="sect no-present"><h3>Ata de apuração</h3><div class="ata" id="ataTxt">'+esc(ata)+'</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="cpAta">Copiar ata</button><button class="btn" type="button" id="cpCsv">Copiar resultado (CSV)</button>'+
-      (MODE!=="demo"?'<button class="btn" type="button" id="gAta">'+(MODE==="php"?'Registrar ata no sistema':'Gravar ata na planilha')+'</button><button class="btn" type="button" id="pAta">Imprimir</button>':'')+'</div></div>';
+      (MODE!=="demo"?'<button class="btn" type="button" id="gAta">'+(MODE==="php"?'Registrar ata no sistema':'Gravar ata na planilha')+'</button>':'')+'<button class="btn" type="button" id="pAta">Imprimir ata</button></div></div>';
   $("#cpAta").onclick=function(){ copyText(ata); };
   $("#bEdital").onclick=function(){ editalResultado(r); };
   $("#cpCsv").onclick=function(){ copyText("posicao;numero;nome;setor;votos;situacao\n"+r.candidatos.map(function(c){return [c.pos,c.numero,c.nome,c.setor,c.votos,c.situacao].join(";");}).join("\n")+"\n;BRANCO;Votos em branco;;"+r.brancos+";\n;NULO;Votos nulos;;"+r.nulos+";"); };
   if($("#gAta")) $("#gAta").onclick=function(){ API.gerarAta(A.t,ata).then(function(){toast(MODE==="php"?"Ata registrada no sistema":"Ata gravada na aba “Ata” da planilha");},function(e){toast(e.message);}); };
-  if($("#pAta")) $("#pAta").onclick=function(){ try{ window.print(); }catch(e){} };
+  $("#pAta").onclick=function(){ imprimirAta(ata,r.cfg); };
   $("#bPres").onclick=togglePresent;
 }
 function togglePresent(){
@@ -2312,7 +2327,7 @@ function verEleicao(ed){
       '<br><span class="small mono" style="word-break:break-all">Hash da urna: '+esc(r.cfg.hash||"—")+'</span></div></div>'+
     (ed.canais?canaisHtml(ed.canais):'')+
     '<div class="sect"><h3>Ata de apuração'+(atas.length?' (registrada em '+esc(fmtDT(atas[atas.length-1].em))+(atas.length>1?', versão '+atas.length:'')+')':' (gerada do resultado; nenhuma ata foi registrada)')+'</h3><div class="ata">'+esc(ataTxt)+'</div>'+
-      '<div class="row" style="margin-top:10px"><button class="btn" type="button" id="hAta">Copiar ata</button></div></div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="hAtaP">Imprimir ata</button><button class="btn" type="button" id="hAta">Copiar ata</button></div></div>'+
     '<div class="sect"><h3>Quem votou ('+(ed.votantes||[]).length+')</h3><p class="muted small">Em quem cada pessoa votou nunca foi registrado.</p><div class="tbl-wrap"><table class="t"><thead><tr><th>Matrícula</th><th>Nome</th><th>Setor</th><th>Votou em</th><th>Origem</th></tr></thead><tbody>'+(vot||'<tr><td colspan="5" class="muted">Ninguém votou.</td></tr>')+'</tbody></table></div></div>'+
     desistHtml({desistencias:ed.desistencias||[]})+
     '<div class="sect"><h3>Registro da comissão</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>'+(log||'<tr><td colspan="4" class="muted">Sem registros.</td></tr>')+'</tbody></table></div></div>';
@@ -2321,6 +2336,7 @@ function verEleicao(ed){
   $("#hEdital").onclick=function(){ editalResultado(r); };
   $("#hPrint").onclick=function(){ try{ window.print(); }catch(e){} };
   $("#hAta").onclick=function(){ copyText(ataTxt); };
+  $("#hAtaP").onclick=function(){ imprimirAta(ataTxt,r.cfg); };
 }
 
 /* ---------- auditoria ----------
