@@ -565,6 +565,7 @@ html.painel .submenu button{display:block;text-align:left;border:0;background:no
 html.painel .submenu button:hover{background:#e9ebf0;color:var(--ink)}
 html.painel .submenu button[aria-current="true"]{color:var(--ink);font-weight:600;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 html.painel .submenu .sub-vazio{font-size:.82rem;color:var(--muted);padding:6px 10px}
+.cbxl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 html.painel .menu .eu{margin-top:14px;padding:12px;border-top:1px solid var(--line);font-size:.8rem}
 html.painel .eleicao{border:0;border-radius:0;background:transparent;box-shadow:none;height:calc(100vh - 110px)}
 html.painel h3 .n{display:inline-block;margin-left:6px;padding:0 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;font-weight:600;vertical-align:2px}
@@ -1160,7 +1161,7 @@ function desenhaColab(){
   var d=CB, l=d.colaboradores, em=d.email||{}, ult=d.historico.find(function(h){ return h.origem==="n8n"||h.origem==="email"; });
   var novos=l.filter(function(x){ return x.novo&&x.ativo; }).length, semCpf=l.filter(function(x){ return x.ativo&&!x.temCpf; }).length,
     semMat=l.filter(function(x){ return x.ativo&&x.semMatricula; }).length;
-  var abas=[["lista","👥 Cadastro",l.length],["atualizar","📨 Colar e-mail"],["hist","🕘 Atualizações",d.historico.length||""],["n8n","🔗 Integração"]];
+  var abas=[["lista","👥 Cadastro",l.length],["atualizar","📨 E-mail ou planilha"],["hist","🕘 Atualizações",d.historico.length||""],["n8n","🔗 Integração"]];
   var corpo="";
   if(CBA==="lista"){
     var f=[["ativos","Ativos",d.ativos],["novos","Admitidos (novos)",novos]].concat(semMat?[["semmat","⚠️ Sem matrícula",semMat]]:[]).concat([["semcpf","Sem CPF",semCpf],["bloqueados","Bloqueados",d.bloqueados]]);
@@ -1168,10 +1169,12 @@ function desenhaColab(){
     corpo+='<div class="row" style="align-items:center;gap:10px"><div class="tabs" id="cbf" style="margin:0">'+f.map(function(x){ return '<button data-f="'+x[0]+'" aria-pressed="'+(CBF===x[0])+'">'+x[1]+'<span class="n">'+x[2]+'</span></button>'; }).join("")+'</div>'+
       '<input id="cbq" class="busca" type="search" placeholder="Buscar nome, matrícula, escala ou setor" value="'+esc(CBQ)+'"></div><div id="cblista"></div>';
   } else if(CBA==="atualizar"){
-    corpo='<div class="card pad stack"><p class="muted" style="margin:0">Cole aqui o texto do e-mail do RH (pode copiar a tabela inteira). O sistema acha cada pessoa pela <b>matrícula</b> ou, quando o e-mail não traz matrícula, pelo <b>nome completo</b>. '+
+    corpo='<div class="card pad stack"><p class="muted" style="margin:0">Cole aqui o texto do e-mail do RH (pode copiar a tabela inteira) ou escolha uma <b>planilha do Excel</b>. O sistema acha cada pessoa pela <b>matrícula</b> ou, quando o e-mail não traz matrícula, pelo <b>nome completo</b>. '+
         'Primeiro ele mostra o que vai mudar; só grava quando você confirmar.</p>'+
       '<label class="field" style="max-width:320px"><span>Tipo do e-mail</span><select id="cbt"><option value="auto">Descobrir pelo texto</option><option value="admitidos">Admitidos (incluir / atualizar)</option><option value="demitidos">Demitidos (bloquear)</option></select></label>'+
-      '<label class="field"><span>Texto do e-mail</span><textarea id="cbtx" rows="10" placeholder="Matrícula   Nome   Cargo   Setor&#10;12345   FULANO DE TAL   MOTORISTA   TRÁFEGO"></textarea></label>'+
+      '<div class="cbxl"><label class="btn" for="cbxf">📊 Escolher planilha do Excel</label><input id="cbxf" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>'+
+        '<span class="small muted" id="cbxn">.xlsx, .xls ou .csv, com colunas como Matrícula, Nome, Cargo, Setor e CPF na primeira linha</span></div>'+
+      '<label class="field"><span>Texto do e-mail (ou da planilha)</span><textarea id="cbtx" rows="10" placeholder="Matrícula   Nome   Cargo   Setor&#10;12345   FULANO DE TAL   MOTORISTA   TRÁFEGO"></textarea></label>'+
       '<div id="cberr"></div><div class="row"><button class="btn primary" id="cbconf">Conferir</button></div></div><div id="cbprev"></div>';
   } else if(CBA==="hist"){
     corpo=d.historico.length?'<div class="stack">'+d.historico.map(function(h){
@@ -1271,8 +1274,39 @@ function editarColab(x){
     api("colabSalvar",AT,x.chave,{matricula:$("#emat")?$("#emat").value:"",nome:$("#enome").value,escala:$("#eesc").value,cargo:$("#ecar").value,setor:$("#eset").value,cpf:$("#ecpf").value})
       .then(function(r){ fecharDlg(); CB=r; desenhaColab(); toast("Salvo."); }).catch(function(e){ erroEm($("#erred"),e.message); }); };
 }
+/* planilha do Excel (.xlsx, .xls, .csv) vira o mesmo texto em tabela do e-mail colado: cabeçalho + linhas separadas por tab */
+function lerPlanilha(f){
+  return carregar("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js").then(function(){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onerror=function(){ rej(new Error("Não foi possível ler o arquivo.")); };
+      fr.onload=function(){
+        try{
+          var wb=XLSX.read(new Uint8Array(fr.result),{type:"array"}), linhas=[];
+          for(var i=0;i<wb.SheetNames.length&&!linhas.length;i++){   // a primeira aba que tiver dados
+            linhas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]],{header:1,raw:false,defval:""})
+              .map(function(l){ return l.map(function(c){ return String(c==null?"":c).replace(/[\t\r\n]+/g," ").trim(); }); })
+              .filter(function(l){ return l.some(function(c){ return c!==""; }); });
+          }
+          if(!linhas.length) return rej(new Error("A planilha está vazia."));
+          // CPF guardado como número perde o zero da frente: devolve os 11 dígitos
+          var cab=linhas.findIndex(function(l){ return l.some(function(c){ return /cpf/i.test(c); }); });
+          if(cab>=0){ var col=linhas[cab].findIndex(function(c){ return /cpf/i.test(c); });
+            for(var k=cab+1;k<linhas.length;k++){ var v=linhas[k][col]||""; if(/^\d{9,10}$/.test(v)) linhas[k][col]=("00"+v).slice(-11); } }
+          res(linhas.map(function(l){ return l.join("\t"); }).join("\n"));
+        }catch(e){ rej(new Error("Arquivo não reconhecido. Use uma planilha do Excel (.xlsx, .xls) ou .csv.")); }
+      };
+      fr.readAsArrayBuffer(f);
+    });
+  });
+}
+var CBPLAN=false;   // o texto da caixa veio de uma planilha
 function ligarColar(){
-  var conf=$("#cbconf");
+  var conf=$("#cbconf"); CBPLAN=false;
+  $("#cbtx").addEventListener("input",function(){ CBPLAN=false; });
+  $("#cbxf").onchange=function(){ var fl=this.files[0]; this.value=""; if(!fl) return; var nm=$("#cbxn"); nm.textContent=fl.name+" · lendo…"; erroEm($("#cberr"),"");
+    lerPlanilha(fl).then(function(tx){ nm.textContent=fl.name; $("#cbtx").value=tx; CBPLAN=true; if($("#cbt").value==="auto") $("#cbt").value="admitidos"; conf.click(); })
+      .catch(function(e){ nm.textContent=fl.name; erroEm($("#cberr"),e.message); }); };
   conf.onclick=function(){ var tx=$("#cbtx").value; if(!tx.trim()){ erroEm($("#cberr"),"Cole o texto do e-mail."); return; }
     erroEm($("#cberr"),""); busy(conf,true,"Conferindo…");
     api("colabColar",AT,tx,$("#cbt").value,false).then(function(r){ busy(conf,false); CBPREV={texto:tx,tipo:r.previa.tipo,p:r.previa}; prevColab(); })
@@ -1282,7 +1316,7 @@ function prevColab(){
   var v=CBPREV.p, adm=v.tipo==="admitidos";
   var nums=adm?[["🆕",v.novos,"novos","#1f8a5b"],["✏️",v.atualizados,"atualizados","#3e4095"],["↩️",v.reativados,"readmitidos","#d29500"]]
               :[["⛔",v.bloqueados,"serão bloqueados","#c0392b"],["❔",v.naoAchados,"não achados no cadastro","#d29500"],["✔",v.jaBloqueados,"já estavam bloqueados","#5a6380"]].concat(v.conferir?[["⚠️",v.conferir,"para conferir à mão","#d29500"]]:[]);
-  $("#cbprev").innerHTML='<div class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">E-mail de <span class="cbt '+(adm?'adm':'dem')+'">'+(adm?'Admitidos':'Demitidos')+'</span> · '+v.lidos+' pessoa(s)</h3>'+
+  $("#cbprev").innerHTML='<div class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">'+(CBPLAN?'Planilha':'E-mail')+' de <span class="cbt '+(adm?'adm':'dem')+'">'+(adm?'Admitidos':'Demitidos')+'</span> · '+v.lidos+' pessoa(s)</h3>'+
       '<button class="btn primary" id="cbapl">'+(adm?'Confirmar e atualizar':'Confirmar e bloquear')+'</button></div>'+
     '<div class="stats">'+nums.map(function(n){ return '<div class="stat" style="--c:'+n[3]+'"><span class="si">'+n[0]+'</span><div><b>'+n[1]+'</b><span class="l">'+n[2]+'</span></div></div>'; }).join("")+'</div>'+
     '<div class="tbl"><table><tbody>'+v.pessoas.map(function(x){ return '<tr><td><b>'+esc(x.nome||"—")+'</b><div class="small muted">'+matTxt(x.matricula)+(x.setor?' · '+esc(x.setor):'')+'</div></td><td class="small">'+esc(x.acao)+'</td></tr>'; }).join("")+'</tbody></table></div>'+
