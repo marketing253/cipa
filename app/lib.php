@@ -222,6 +222,7 @@ function admin_data(): array {
         'agora' => agora_local(), 'inscSituacao' => insc_situacao(cfg()),
         'canais' => canais_estat(),
         'edicoes' => ele_edicoes(),
+        'desistencias' => des_lista(),
     ];
 }
 
@@ -763,7 +764,7 @@ function api_recomecar($t, $tudo): array {
         $p->exec("DELETE FROM sessoes WHERE tipo='eleitor'");
         if ($tudo) {
             $p->exec('DELETE FROM eleitores'); $p->exec('DELETE FROM candidatos'); $p->exec('DELETE FROM fotos');
-            $p->exec('DELETE FROM log'); kv_set('atas', []);
+            $p->exec('DELETE FROM log'); kv_set('atas', []); des_tabela()->exec('DELETE FROM desistencias');
         } else {
             $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL,voto_canal=NULL');
         }
@@ -776,6 +777,77 @@ function api_recomecar($t, $tudo): array {
         $p->exec('COMMIT');
     } catch (Throwable $e) { $p->exec('ROLLBACK'); throw $e; }
     return admin_data();
+}
+
+/* =================== desistência do candidato (05/12/2026) ===================
+   Enquanto a votação não abre, o candidato entra pela matrícula (com a mesma confirmação da urna), lê o termo,
+   assina na tela e desiste. O nome sai da cédula; o termo assinado fica guardado para a comissão imprimir. */
+function des_tabela(): PDO {
+    static $feito = false;
+    $p = db();
+    if (!$feito) {
+        $p->exec('CREATE TABLE IF NOT EXISTS desistencias (id INTEGER PRIMARY KEY AUTOINCREMENT, numero TEXT NOT NULL, matricula TEXT NOT NULL,
+            nome TEXT NOT NULL, escala TEXT, cargo TEXT, setor TEXT, texto TEXT NOT NULL, assinatura TEXT NOT NULL, foto TEXT,
+            comprovante TEXT NOT NULL, em TEXT NOT NULL, ip TEXT, aparelho TEXT)');
+        $feito = true;
+    }
+    return $p;
+}
+function des_termo(array $c, array $cfg): string {
+    return 'Eu, ' . $c['nome'] . ', matrícula ' . $c['matricula'] . ($c['cargo'] ? ', ' . $c['cargo'] : '') . ($c['setor'] ? ', lotado(a) em ' . $c['setor'] : '') .
+        ', inscrito(a) como candidato(a) número ' . $c['numero'] . ' na ' . ($cfg['titulo'] ?: 'eleição da CIPA') . ($cfg['gestao'] ? ' (' . $cfg['gestao'] . ')' : '') .
+        ' da ' . ($cfg['empresa'] ?: 'empresa') . ', declaro, por livre e espontânea vontade, que DESISTO da minha candidatura.' . "\n\n" .
+        'Estou ciente de que meu nome e minha foto serão retirados da cédula de votação e de que esta desistência não pode ser desfeita pelo sistema. ' .
+        'Uma nova inscrição só será possível se as inscrições ainda estiverem abertas, e receberá um novo número.';
+}
+function des_candidato($m, $c): array {
+    $cfg = cfg();
+    if ($cfg['status'] !== 'preparacao') falha('A votação já começou: a desistência não pode mais ser feita pelo link. Procure a comissão eleitoral.');
+    if (mat_norm($m) === '') falha('Digite sua matrícula.');
+    $e = eleitor_por_mat($m);
+    if (!$e) falha('Matrícula não encontrada no cadastro de colaboradores. Procure a comissão eleitoral.');
+    confere($e, $c);
+    $st = db()->prepare('SELECT * FROM candidatos'); $st->execute();
+    foreach ($st as $cand) if (mat_norm($cand['matricula']) === mat_norm($m)) return [$cand, $e, $cfg];
+    falha('Esta matrícula não tem candidatura registrada.');
+}
+function api_desistConsultar($m, $c = ''): array {
+    [$cand, $e, $cfg] = des_candidato($m, $c);
+    $d = ['numero' => $cand['numero'], 'matricula' => $e['matricula'], 'nome' => $cand['nome'] ?: $e['nome'], 'escala' => (string)($cand['escala'] ?: $e['escala']),
+          'cargo' => (string)($cand['cargo'] ?: $e['cargo']), 'setor' => (string)($cand['setor'] ?: $e['setor'])];
+    return $d + ['termo' => des_termo($d, $cfg), 'titulo' => $cfg['titulo'], 'empresa' => $cfg['empresa']];
+}
+function api_desistir($m, $c, $assinatura, $aceite = false): array {
+    if ($aceite !== true) falha('Marque que leu e concorda com o termo de desistência.');
+    $a = (string)$assinatura;
+    if (!preg_match('#^data:image/png;base64,[A-Za-z0-9+/=]+$#', $a) || strlen($a) < 1500) falha('Assine no quadro antes de confirmar.');
+    if (strlen($a) > 600000) falha('A assinatura ficou grande demais. Toque em Limpar e assine de novo.');
+    $d = api_desistConsultar($m, $c);   // confirmação fora da transação (o erro conta como tentativa)
+    $p = des_tabela(); $p->exec('BEGIN IMMEDIATE');
+    try {
+        $st = $p->prepare('SELECT foto FROM candidatos WHERE numero=?'); $st->execute([$d['numero']]);
+        $foto = $st->fetchColumn();
+        if ($foto === false) falha('Esta candidatura já foi retirada.');
+        $comp = rand_code(4) . '-' . rand_code(4); $em = agora();
+        $p->prepare('INSERT INTO desistencias(numero,matricula,nome,escala,cargo,setor,texto,assinatura,foto,comprovante,em,ip,aparelho) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
+          ->execute([$d['numero'], $d['matricula'], $d['nome'], $d['escala'], $d['cargo'], $d['setor'], $d['termo'], $a, (string)$foto, $comp, $em, ip(),
+                     aparelho_desc((string)($_SERVER['HTTP_USER_AGENT'] ?? ''))]);
+        $p->prepare('DELETE FROM candidatos WHERE numero=?')->execute([$d['numero']]);
+        registrar('Desistência de candidato', "{$d['numero']} – {$d['nome']} · termo assinado pelo link (comprovante $comp)", 'Colaborador');
+        $p->exec('COMMIT');
+    } catch (Throwable $e) { $p->exec('ROLLBACK'); throw $e; }
+    return ['comprovante' => $comp, 'em' => $em, 'numero' => $d['numero'], 'nome' => $d['nome'], 'termo' => $d['termo']];
+}
+function des_lista(bool $completa = false): array {
+    return array_map(fn($r) => ['id' => (int)$r['id'], 'numero' => $r['numero'], 'matricula' => $r['matricula'], 'nome' => $r['nome'],
+        'escala' => (string)$r['escala'], 'cargo' => (string)$r['cargo'], 'setor' => (string)$r['setor'], 'em' => $r['em'], 'comprovante' => $r['comprovante'],
+        'ip' => (string)$r['ip'], 'aparelho' => (string)$r['aparelho']] + ($completa ? ['texto' => $r['texto'], 'assinatura' => $r['assinatura'], 'foto' => (string)$r['foto']] : []),
+        des_tabela()->query('SELECT * FROM desistencias ORDER BY id')->fetchAll());
+}
+function api_desistencia($t, $id): array {
+    exige_admin($t);
+    foreach (des_lista(true) as $d) if ($d['id'] === (int)$id) return $d;
+    falha('Desistência não encontrada.');
 }
 
 /* =================== histórico das eleições (05/12/2026) ===================
@@ -812,13 +884,14 @@ function api_eleFinalizar($t, $titulo = ''): array {
     $dados = api_auditoria($t);   // resultado, quem votou, alertas, zerésima/hash e registro completo
     $dados['atas'] = kv_get('atas', []);
     $dados['canais'] = canais_estat();
+    $dados['desistencias'] = des_lista(true);
     $titulo = txt($titulo, 120) ?: ($cfg['titulo'] ?: 'Eleição CIPA');
     $p = ele_tabela(); $p->exec('BEGIN IMMEDIATE');
     try {
         $p->prepare('INSERT INTO eleicao_edicoes(titulo,finalizado_em,dados) VALUES(?,?,?)')
           ->execute([$titulo, agora(), json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)]);
         $p->exec('DELETE FROM votos'); $p->exec('DELETE FROM candidatos'); $p->exec('DELETE FROM fotos');
-        $p->exec('DELETE FROM canal_acessos'); $p->exec("DELETE FROM sessoes WHERE tipo='eleitor'");
+        $p->exec('DELETE FROM canal_acessos'); $p->exec("DELETE FROM sessoes WHERE tipo='eleitor'"); $p->exec('DELETE FROM desistencias');
         $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL,voto_canal=NULL');
         kv_set('atas', []);
         $c = array_merge($cfg, ['status' => 'preparacao', 'hash' => '', 'abertura' => '', 'encerramento' => '',

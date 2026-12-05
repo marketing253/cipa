@@ -280,6 +280,15 @@ body.embed .btn.primary{box-shadow:none}
 body.embed .kpi .v{font-weight:600}
 body.embed .pill{border-radius:6px}
 body.embed .note{border-radius:8px}
+/* desistência do candidato */
+.des{max-width:560px;display:flex;flex-direction:column;gap:10px}
+.des>.btn{width:100%}
+.des .termo{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:.98rem;line-height:1.6;text-align:left}
+.assina{position:relative;border:1.5px dashed var(--line-2);border-radius:10px;background:#fff;height:180px;touch-action:none}
+.assina canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.assina .linha{position:absolute;left:18px;right:18px;bottom:34px;border-top:1px solid var(--line-2);padding-top:4px;font-size:.78rem;color:var(--muted);pointer-events:none}
+.des .check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 4px}
+.des .check input{width:20px;height:20px;margin-top:2px;flex:none}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .kpi{padding:18px 20px}
 .kpi .v{font-family:var(--f-display);font-weight:700;font-size:2.3rem;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -890,7 +899,7 @@ function phpApi(){
   }
   var api={};
   ["ballot","consultar","login","votar","adminLogin","adminSair","trocarSenha","adminData","saveConfig","saveCand","delCand",
-   "importar","status","resultado","gerarAta","fotoToken","fotoBuscar","fotoEnviar","inscConsultar","inscrever","auditoria","saveAgenda","recomecar","pedirFoto","inscNovaFoto","eleFinalizar","eleEdicao"].forEach(function(k){
+   "importar","status","resultado","gerarAta","fotoToken","fotoBuscar","fotoEnviar","inscConsultar","inscrever","auditoria","saveAgenda","recomecar","pedirFoto","inscNovaFoto","eleFinalizar","eleEdicao","desistConsultar","desistir","desistencia"].forEach(function(k){
     api[k]=function(){ return call.apply(null,[k].concat(Array.prototype.slice.call(arguments))); };
   });
   return api;
@@ -1376,6 +1385,7 @@ function enderecos(){
   var u=A.d.urlApp, L=[["Urna (celular ou computador)",u,"O colaborador abre no próprio aparelho."],
     ["Totem (tablet fixo)",u+"totem","Tela cheia, tela sempre ligada e volta ao início após 60 s sem uso."],
     ["Inscrição de candidatos",u+"inscricao","Funciona enquanto as inscrições estiverem abertas."],
+    ["Desistência de candidato",u+"desistencia","O candidato assina o termo pelo celular. Funciona até a votação abrir."],
     ["Comissão eleitoral",u+"admin","Esta área. Não divulgue para os colaboradores."]];
   return '<div class="sect no-present"><h3>Endereços</h3><div class="card pad" style="display:grid;gap:14px">'+L.map(function(x){
     return '<div class="row" style="align-items:center;justify-content:space-between"><div style="min-width:0;flex:1 1 260px"><b>'+esc(x[0])+'</b><div class="mono small" style="word-break:break-all">'+esc(x[1])+'</div><div class="muted small">'+esc(x[2])+'</div></div>'+
@@ -1441,7 +1451,8 @@ function tabCandidatos(){
             :'<button class="btn" type="button" id="inscDemo">Abrir tela de inscrição (teste)</button><span class="small muted">Na versão instalada aparece aqui o link para enviar por WhatsApp ou e-mail.</span>')+
         '</div></div>';
   }
-  $("#tabBody").innerHTML=head+lockNote+insc+'<div class="cgrid sect">'+(cards||'<div class="card pad muted">Nenhum candidato cadastrado. Clique em “Adicionar candidato”.</div>')+'</div>';
+  $("#tabBody").innerHTML=head+lockNote+insc+'<div class="cgrid sect">'+(cards||'<div class="card pad muted">Nenhum candidato cadastrado. Clique em “Adicionar candidato”.</div>')+'</div>'+desistHtml(d);
+  $$("[data-des]").forEach(function(b){ b.onclick=function(){ b.disabled=true; API.desistencia(A.t,+b.getAttribute("data-des")).then(function(x){ b.disabled=false; termoDesistencia(x); },function(e){ b.disabled=false; toast(e.message); }); }; });
   $$("[data-demo2]").forEach(function(b){ b.onclick=function(){ apply(API.status(A.t,"preparacao")).then(function(){ A.res=null; toast("Votação voltou para preparação"); }); }; });
   if($("#cEdital")) $("#cEdital").onclick=function(){ editalCandidatos(d); };
   if(locked) return;
@@ -1598,7 +1609,8 @@ function inscStep1(){
     '<h2>Candidate-se à <em>CIPA</em>.</h2><p class="lead">Represente seus colegas na Comissão Interna de Prevenção de Acidentes e de Assédio. Informe sua matrícula para começar.</p><p class="eyebrow" id="iPer" hidden style="margin-top:14px"></p></div>'+
     '<div class="card login"><h2>Digite sua matrícula</h2><p class="muted" style="margin:0">Use o número do seu crachá ou holerite.</p>'+
     '<form id="fi" autocomplete="off" novalidate><div class="field"><label class="lbl" for="imat">Matrícula</label><input id="imat" class="matbox" inputmode="numeric" maxlength="6" placeholder="00000"></div>'+
-    '<div id="ierr" class="note bad" hidden></div><button class="btn primary lg" type="submit" id="ibtn">Continuar</button></form></div></div>';
+    '<div id="ierr" class="note bad" hidden></div><button class="btn primary lg" type="submit" id="ibtn">Continuar</button></form><button class="btn ghost" type="button" id="iDes" style="margin-top:6px;width:100%">Já sou candidato e quero desistir</button></div></div>';
+  $("#iDes").onclick=function(){ desistStep1(); };
   var mi=$("#imat"); mi.oninput=function(){ var v=mi.value.replace(/\D/g,"").slice(0,6); if(v!==mi.value) mi.value=v; };
   $("#fi").onsubmit=function(ev){ ev.preventDefault(); var er=$("#ierr"); er.hidden=true; var b=$("#ibtn");
     if(!mi.value){ er.textContent="Digite sua matrícula."; er.hidden=false; return; }
@@ -1606,7 +1618,7 @@ function inscStep1(){
     var m=mi.value;
     function achou(r){
       if(r.jaNumero && r.fotoPedida){ I.c=r; return novaFotoRender(r); }
-      if(r.jaNumero){ $("#app").innerHTML='<div class="card login solo"><h2>Você já está inscrito</h2><p class="muted">'+esc(r.nome)+', sua candidatura já foi registrada com o número <b>'+esc(r.jaNumero)+'</b>. Para alterar algum dado, procure a comissão eleitoral.</p></div>'; return; }
+      if(r.jaNumero){ $("#app").innerHTML='<div class="card login solo"><h2>Você já está inscrito</h2><p class="muted">'+esc(r.nome)+', sua candidatura já foi registrada com o número <b>'+esc(r.jaNumero)+'</b>. Para alterar algum dado, procure a comissão eleitoral.</p><button class="btn ghost" type="button" id="iDes2" style="margin-top:8px">Quero desistir da candidatura</button></div>'; $("#iDes2").onclick=function(){ desistStep1(m,I.cod); }; return; }
       I.c=r; inscStep2();
     }
     function falhou(e){ b.disabled=false; b.textContent="Continuar"; er.textContent=e.message+(/encerradas/.test(e.message)?" Se a comissão acabou de reabrir, toque em Continuar novamente.":""); er.hidden=false; }
@@ -1617,6 +1629,101 @@ function inscStep1(){
     }, function(){ API.inscConsultar(m,"").then(achou,falhou); });
   };
   mi.focus();
+}
+/* ---------- desistência do candidato: matrícula, confirmação, termo e assinatura na tela ---------- */
+var DES={};
+function desistPage(){
+  document.title="Desistência de candidatura · CIPA";
+  (API.ballot?API.ballot():Promise.resolve({cfg:{}})).then(function(b){ setHeader(b.cfg); },function(){});
+  desistStep1();
+}
+function desistStep1(mat,cod){
+  DES.r=null;
+  if(mat) return desistBusca(mat,cod||"");
+  $("#app").innerHTML='<div class="card login solo"><span class="eyebrow">Candidatura à CIPA</span><h2 style="margin-top:10px">Pedir desistência</h2>'+
+    '<p class="muted" style="margin:0">Informe sua matrícula. Depois você lê o termo de desistência e assina aqui na tela.</p>'+
+    '<form id="fd" autocomplete="off" novalidate><div class="field"><label class="lbl" for="dmat">Matrícula</label><input id="dmat" class="matbox" inputmode="numeric" maxlength="6" placeholder="00000"></div>'+
+    '<div id="derr" class="note bad" hidden></div><button class="btn primary lg" type="submit" id="dbtn">Continuar</button></form></div>';
+  var mi=$("#dmat"); mi.oninput=function(){ var v=mi.value.replace(/\D/g,"").slice(0,6); if(v!==mi.value) mi.value=v; };
+  $("#fd").onsubmit=function(ev){ ev.preventDefault(); var er=$("#derr"); er.hidden=true;
+    if(!mi.value){ er.textContent="Digite sua matrícula."; er.hidden=false; return; }
+    var m=mi.value, b=$("#dbtn"); b.disabled=true; b.textContent="Consultando…";
+    function erro(e){ b.disabled=false; b.textContent="Continuar"; er.textContent=e.message; er.hidden=false; }
+    (API.ballot?API.ballot():Promise.resolve({cfg:{}})).then(function(bb){ var mode=(bb.cfg&&bb.cfg.verificacao)||"nenhuma";
+      if(mode==="nenhuma") return desistBusca(m,"",erro);
+      telaConf({titulo:"Confirme sua identidade", mat:m, mode:mode, voltar:function(){ desistStep1(); },
+        enviar:function(c,erroConf){ desistBusca(m,c,function(e){ erroConf(e.message); }); }});
+    },function(){ desistBusca(m,"",erro); });
+  };
+  mi.focus();
+}
+function desistBusca(m,c,falhou){
+  if(!API.desistConsultar){ toast("A desistência pelo link não funciona na demonstração."); return; }
+  API.desistConsultar(m,c).then(function(r){ DES.r=r; DES.m=m; DES.c=c; desistTermo(); },
+    function(e){ if(falhou) return falhou(e);
+      $("#app").innerHTML='<div class="card login solo"><div class="note bad">'+esc(e.message)+'</div><button class="btn" type="button" id="dvolta" style="margin-top:12px">Voltar</button></div>';
+      $("#dvolta").onclick=function(){ desistStep1(); }; });
+}
+function desistTermo(){
+  var r=DES.r;
+  $("#app").innerHTML='<div class="card login solo des"><span class="eyebrow">Termo de desistência</span><h2 style="margin-top:10px">'+esc(r.nome)+'</h2>'+
+    '<p class="muted" style="margin:0">Candidato(a) número <b>'+esc(r.numero)+'</b>'+(r.cargo?' · '+esc(r.cargo):'')+'</p>'+
+    '<div class="termo">'+esc(r.termo).replace(/\n/g,"<br>")+'</div>'+
+    '<div class="field"><span class="lbl">Sua assinatura</span><div class="assina"><canvas id="dsig" aria-label="Quadro para assinar com o dedo ou o mouse"></canvas><span class="linha">Assine aqui com o dedo</span></div>'+
+      '<div class="row" style="justify-content:flex-end"><button class="btn ghost" type="button" id="dlimpa">Limpar assinatura</button></div></div>'+
+    '<label class="check"><input type="checkbox" id="dok"> <span>Li o termo e confirmo que desisto da minha candidatura.</span></label>'+
+    '<div id="derr" class="note bad" hidden></div>'+
+    '<button class="btn danger lg" type="button" id="dconf">Confirmar desistência</button>'+
+    '<button class="btn ghost" type="button" id="dcanc">Cancelar e continuar candidato</button></div>';
+  var pad=assinatura($("#dsig"));
+  $("#dlimpa").onclick=pad.limpar;
+  $("#dcanc").onclick=function(){ $("#app").innerHTML='<div class="card login solo"><h2>Nada foi alterado</h2><p class="muted">Sua candidatura continua registrada com o número <b>'+esc(r.numero)+'</b>.</p></div>'; };
+  $("#dconf").onclick=function(){ var er=$("#derr"), b=this; er.hidden=true;
+    if(pad.vazio()){ er.textContent="Assine no quadro antes de confirmar."; er.hidden=false; return; }
+    if(!$("#dok").checked){ er.textContent="Marque que leu o termo e confirma a desistência."; er.hidden=false; return; }
+    b.disabled=true; b.textContent="Registrando…";
+    API.desistir(DES.m,DES.c,pad.png(),true).then(function(x){
+      $("#app").innerHTML='<div class="card login solo"><span class="eyebrow">Desistência registrada</span><h2 style="margin-top:10px">Sua candidatura foi retirada</h2>'+
+        '<p class="muted">'+esc(x.nome)+', o número <b>'+esc(x.numero)+'</b> saiu da cédula. A comissão eleitoral recebeu o termo assinado.</p>'+
+        '<div class="note ok">Comprovante <b class="mono">'+esc(x.comprovante)+'</b> · '+esc(fmtDT(x.em))+'</div></div>';
+    },function(e){ b.disabled=false; b.textContent="Confirmar desistência"; er.textContent=e.message; er.hidden=false; });
+  };
+}
+/* quadro de assinatura: dedo, caneta ou mouse; devolve PNG com fundo branco */
+function assinatura(cv){
+  var ctx=cv.getContext("2d"), riscos=0, des=false, ult=null;
+  function ajusta(){ var r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; cv.width=Math.max(1,Math.round(r.width*d)); cv.height=Math.max(1,Math.round(r.height*d));
+    ctx.setTransform(d,0,0,d,0,0); ctx.lineWidth=2.4; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#141a2b"; riscos=0; }
+  function pt(ev){ var r=cv.getBoundingClientRect(); return {x:ev.clientX-r.left,y:ev.clientY-r.top}; }
+  cv.addEventListener("pointerdown",function(ev){ ev.preventDefault(); try{ cv.setPointerCapture(ev.pointerId); }catch(e){} des=true; ult=pt(ev); ctx.beginPath(); ctx.moveTo(ult.x,ult.y); });
+  cv.addEventListener("pointermove",function(ev){ if(!des) return; var p=pt(ev); ctx.lineTo(p.x,p.y); ctx.stroke(); riscos+=Math.hypot(p.x-ult.x,p.y-ult.y); ult=p; });   /* riscos = tamanho do traço em px */
+  ["pointerup","pointercancel"].forEach(function(t){ cv.addEventListener(t,function(){ des=false; }); });
+  ajusta();
+  return { limpar:ajusta, vazio:function(){ return riscos<120; },
+    png:function(){ var c=document.createElement("canvas"); c.width=cv.width; c.height=cv.height; var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(cv,0,0); return c.toDataURL("image/png"); } };
+}
+/* comissão: lista na aba Candidatos e termo para imprimir */
+function desistHtml(d){
+  var l=d.desistencias||[]; if(!l.length) return "";
+  return '<div class="sect"><h3>Desistências ('+l.length+')</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Nº</th><th>Nome</th><th>Matrícula</th><th>Assinada em</th><th>Comprovante</th><th></th></tr></thead><tbody>'+
+    l.map(function(x){ return '<tr><td class="mono">'+esc(x.numero)+'</td><td><b>'+esc(x.nome)+'</b>'+(x.cargo?'<div class="muted small">'+esc(x.cargo)+'</div>':'')+'</td><td class="mono">'+esc(x.matricula)+'</td><td class="mono" style="white-space:nowrap">'+esc(fmtDT(x.em))+'</td><td class="mono">'+esc(x.comprovante)+'</td>'+
+      '<td style="text-align:right"><button class="btn" type="button" data-des="'+x.id+'">Ver e imprimir termo</button></td></tr>'; }).join("")+'</tbody></table></div></div>';
+}
+function termoDesistencia(x){
+  var c=(A.d&&A.d.cfg)||{}, li=$(".mark img"), logo=li?li.src:"";
+  var html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Termo de desistência · '+esc(x.nome)+'</title><style>'+
+    'body{font-family:"Segoe UI",Arial,sans-serif;color:#141a2b;max-width:720px;margin:24px auto;padding:0 20px;line-height:1.6}'+
+    'header{display:flex;align-items:center;gap:16px;border-bottom:2px solid #141a2b;padding-bottom:12px}header img{height:48px}'+
+    'h1{font-size:20px;margin:24px 0 4px}p.t{font-size:15px;white-space:pre-wrap;text-align:justify}.sig{margin-top:28px;text-align:center}'+
+    '.sig img{max-width:360px;height:auto;border-bottom:1px solid #141a2b}.sig div{font-size:13px}table{font-size:12px;color:#5b6275;margin-top:28px;border-collapse:collapse}td{padding:2px 12px 2px 0}'+
+    '@media print{body{margin:0}}</style></head><body>'+
+    '<header>'+(logo?'<img src="'+esc(logo)+'" alt="">':'')+'<div><b>'+esc(c.titulo||"Eleição da CIPA")+'</b><br>'+esc([c.gestao,c.empresa].filter(Boolean).join(" · "))+'</div></header>'+
+    '<h1>Termo de desistência de candidatura</h1><p class="t">'+esc(x.texto)+'</p>'+
+    '<div class="sig"><img src="'+esc(x.assinatura)+'" alt="Assinatura"><div>'+esc(x.nome)+' · matrícula '+esc(x.matricula)+'</div></div>'+
+    '<table><tr><td>Assinado em</td><td>'+esc(fmtDT(x.em))+'</td></tr><tr><td>Comprovante</td><td>'+esc(x.comprovante)+'</td></tr><tr><td>Aparelho</td><td>'+esc(x.aparelho||"—")+'</td></tr><tr><td>IP</td><td>'+esc(x.ip||"—")+'</td></tr></table>'+
+    '</body></html>';
+  var w=window.open("","_blank"); if(!w){ toast("O navegador bloqueou a nova janela. Permita pop-ups para este site."); return; }
+  w.document.open(); w.document.write(html); w.document.close(); setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },500);
 }
 /* divulgação da candidatura: abre o WhatsApp com a mensagem pronta (o candidato escolhe para quem envia) */
 var ICO_WHATS='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2-.2-.2-.4-.3z"/></svg>';
@@ -1999,7 +2106,9 @@ function verEleicao(ed){
     '<div class="sect"><h3>Ata de apuração'+(atas.length?' (registrada em '+esc(fmtDT(atas[atas.length-1].em))+(atas.length>1?', versão '+atas.length:'')+')':' (gerada do resultado; nenhuma ata foi registrada)')+'</h3><div class="ata">'+esc(ataTxt)+'</div>'+
       '<div class="row" style="margin-top:10px"><button class="btn" type="button" id="hAta">Copiar ata</button></div></div>'+
     '<div class="sect"><h3>Quem votou ('+(ed.votantes||[]).length+')</h3><p class="muted small">Em quem cada pessoa votou nunca foi registrado.</p><div class="tbl-wrap"><table class="t"><thead><tr><th>Matrícula</th><th>Nome</th><th>Setor</th><th>Votou em</th><th>Origem</th></tr></thead><tbody>'+(vot||'<tr><td colspan="5" class="muted">Ninguém votou.</td></tr>')+'</tbody></table></div></div>'+
+    desistHtml({desistencias:ed.desistencias||[]})+
     '<div class="sect"><h3>Registro da comissão</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>'+(log||'<tr><td colspan="4" class="muted">Sem registros.</td></tr>')+'</tbody></table></div></div>';
+  $$("[data-des]").forEach(function(b){ b.onclick=function(){ var x=(ed.desistencias||[]).filter(function(d){ return d.id===+b.getAttribute("data-des"); })[0]; if(x) termoDesistencia(x); }; });
   $("#hVolta").onclick=tabHistorico;
   $("#hEdital").onclick=function(){ editalResultado(r); };
   $("#hPrint").onclick=function(){ try{ window.print(); }catch(e){} };
@@ -2202,7 +2311,7 @@ if(MODE==="demo"){
   if(location.hash==="#inscricao") inscricaoPage(); else show(location.hash==="#admin" ? "admin" : "voter");
 } else {
   if(PAGE==="totem"){ show("voter"); totemInit(); }
-  else if(PAGE==="foto"){ fotoPage(); } else if(PAGE==="inscricao"){ inscricaoPage(); } else show(PAGE==="admin" || PAGE==="comissao" ? "admin" : "voter");
+  else if(PAGE==="foto"){ fotoPage(); } else if(PAGE==="inscricao"){ inscricaoPage(); } else if(PAGE==="desistencia"){ desistPage(); } else show(PAGE==="admin" || PAGE==="comissao" ? "admin" : "voter");
 }
 })();
 </script>

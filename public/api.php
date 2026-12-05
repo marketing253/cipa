@@ -16,6 +16,8 @@ const PERMITIDAS = ['ballot', 'consultar', 'login', 'votar', 'adminLogin', 'admi
     'fotoEnviar', 'inscConsultar', 'inscrever', 'auditoria', 'saveAgenda', 'recomecar', 'pedirFoto', 'inscNovaFoto',
     // histórico das eleições
     'eleFinalizar', 'eleEdicao',
+    // desistência do candidato (termo assinado pelo link)
+    'desistConsultar', 'desistir', 'desistencia',
     // trazer paródias, presença e colaboradores de outro servidor (cipa-teste → cipa)
     'dadosResumo', 'dadosExportar', 'dadosImportar', 'dadosGerarCodigo', 'dadosPuxar', 'dadosPuxarDe',
     // concurso de paródias

@@ -78,7 +78,7 @@ if ($p === 'parodia' || $p === 'jurados' || $p === 'qr' || $p === 'presenca' || 
     echo $html;
     exit;
 }
-if (!in_array($p, ['', 'comissao', 'inscricao', 'foto', 'totem'], true)) {
+if (!in_array($p, ['', 'comissao', 'inscricao', 'desistencia', 'foto', 'totem'], true)) {
     header('Location: /', true, 302);
     exit;
 }
