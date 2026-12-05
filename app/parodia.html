@@ -529,6 +529,16 @@ html.painel{
 html.painel body{background:var(--bg);font-size:15px;padding:0 0 48px;font-feature-settings:"tnum" 1}
 html.painel h1,html.painel h2,html.painel h3{font-weight:600;letter-spacing:-.015em}
 html.painel .wrap{max-width:1360px;padding:0 24px}
+/* login do painel: mesmo visual, cartão estreito e centralizado */
+html.painel.entrar .narrow{max-width:420px;margin:8vh auto 0}
+html.painel.entrar .card.entra{animation:none;border:1px solid var(--line);border-radius:12px;box-shadow:none;padding:28px;gap:18px}
+html.painel.entrar .card.entra::before,html.painel.entrar .card.entra::after{display:none}
+html.painel.entrar .entra h2{font-size:1.5rem;font-weight:600;letter-spacing:-.02em}
+html.painel.entrar .entra .lbl{display:flex;align-items:center;gap:10px}
+html.painel.entrar .entra .lbl::before{content:"";width:18px;height:2px;background:var(--gold);flex:none}
+html.painel.entrar .field input{border:1px solid var(--line-2);border-radius:8px;min-height:46px}
+html.painel.entrar .btn.lg{border-radius:8px;min-height:48px;box-shadow:none;font-weight:600}
+html.painel.entrar #admusr{font-weight:500;color:var(--muted)}
 /* barra de cima: branca, logo sem moldura */
 html.painel .band{background:var(--surface);color:var(--ink);margin:0 0 24px;padding:10px 0;border-bottom:1px solid var(--line);box-shadow:inset 0 3px 0 var(--gold)}
 html.painel .mark{height:auto;padding:0;background:none;border-radius:0}
@@ -957,7 +967,7 @@ var MENU=[["eleicao","🗳️","Eleição da CIPA","Candidatos, votação e resu
   ["presenca","📋","Presença e sorteio","Check-in, brindes e estatísticas"],["colab","👥","Colaboradores","Admitidos, desligados e cadastro"],
   ["config","⚙️","Configuração","Quem acessa e o nível de cada um"]];
 function telaLoginAdmin(){
-  app=RAIZ; quem(""); document.documentElement.classList.remove("painel");
+  app=RAIZ; quem(""); document.documentElement.classList.add("painel","entrar");
   app.innerHTML='<div class="narrow"><div class="card pad stack entra"><div><div class="lbl">Painel da CIPA</div><h2 style="margin-top:4px">Entrar</h2>'+
     '<p class="muted" style="margin:6px 0 0">Comissão e jurados entram aqui com a matrícula.</p></div><div id="caixa" class="stack"></div>'+caixaManter()+
     '<button class="btn sm ghost" id="admusr" style="align-self:center">Entrar como administrador (usuário e senha)</button></div></div>';
@@ -1009,7 +1019,7 @@ function loginAdminUsuario(){
 function entrouComissao(r){ AT=r.token; store("par_adm",AT); EU={nome:r.nome||"Comissão"}; montarPainel(); }
 function montarPainel(){
   pararCamera(); clearTimeout(VIVOP); clearTimeout(VIVO);
-  app=RAIZ; document.documentElement.classList.add("painel","redentor");
+  app=RAIZ; document.documentElement.classList.remove("entrar"); document.documentElement.classList.add("painel","redentor");
   if(!EU) api("acessoEu",AT).then(function(x){ EU=x; var e=$(".menu .eu b"); if(e) e.textContent=x.nome; }).catch(function(){});
   RAIZ.innerHTML='<div class="shell"><nav class="menu" aria-label="Menu do painel"><div class="mh">Painel da CIPA</div>'+
     MENU.map(function(m){ return '<button data-sec="'+m[0]+'"'+(SECAO===m[0]?' aria-current="page"':'')+'><span class="i">'+m[1]+'</span><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'; }).join("")+

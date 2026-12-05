@@ -444,6 +444,72 @@ body.totem{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color
 body.totem input{-webkit-user-select:text;user-select:text}
 .totem-ini{z-index:70;background:linear-gradient(120deg,#16203a,#3e4095)}
 .totem-ini .card{border:0;text-align:center;font:inherit;color:inherit;cursor:pointer}
+/* Visual sóbrio, o mesmo do painel /admin: fundo liso, IBM Plex, barra branca com filete dourado,
+   cartões com borda e sem sombra, cantos 10/8. A urna (aparelho, teclas e visor) fica como uma urna. */
+:root{
+  --bg:#f4f5f7; --surface:#fff; --surface-2:#f7f8fa; --ink:#141a2b; --muted:#5b6275; --line:#e2e5eb; --line-2:#cfd4de;
+  --accent:#2f3a8f; --accent-strong:#232c73; --accent-soft:#eceefa; --amber-soft:#fbf3dc; --amber-ink:#6b4c00;
+  --bar:#2f3a8f; --bar-2:#9aa1d6; --bar-track:#e2e5eb; --gold:#c98f00;
+  --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --r:10px; --r-sm:8px; --shadow:none; --shadow-lg:none}
+body{font-size:15.5px;font-feature-settings:"tnum" 1}
+h1,h2,h3{font-weight:600;letter-spacing:-.015em}
+.band{background:var(--surface);color:var(--ink);padding:10px 16px;border-bottom:1px solid var(--line);box-shadow:inset 0 3px 0 var(--gold)}
+.mark{height:auto;padding:0;background:none;border-radius:0;box-shadow:none}
+.mark img{height:40px}
+.band h1{font-size:1.1rem;color:var(--ink);font-weight:600}
+.band .sub{color:var(--muted);font-size:.82rem}
+.emp{background:var(--surface-2);border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:5px 10px;font-size:.8rem}
+.tag{border-radius:6px;font-weight:600}
+.btn{border-radius:8px;font-weight:500}
+.btn.primary{box-shadow:none}
+.btn.lg{border-radius:8px;min-height:50px;font-weight:600}
+.field input,.field select,.field textarea{border-width:1px;border-radius:8px}
+.field input:focus,.field select:focus,.field textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.lbl{font-weight:600;letter-spacing:.08em;font-size:.7rem}
+.note,.toast{border-radius:8px}
+.pill{border-radius:6px;font-weight:600}
+.steps .dot{border-width:1px;font-weight:600}
+.steps .on .dot{box-shadow:none}
+/* entrada (votação e inscrição) */
+.gate{gap:56px;margin-top:48px}
+.gate-intro .eyebrow{display:flex;align-items:center;gap:10px;padding:0;border-radius:0;background:none;color:var(--muted);font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.gate-intro .eyebrow::before{content:"";width:18px;height:2px;background:var(--gold);flex:none}
+.gate-intro h2{font-weight:600;font-size:clamp(1.8rem,3.6vw,2.6rem);letter-spacing:-.025em;line-height:1.1;margin:14px 0 12px}
+.gate-intro h2 em{color:inherit}
+.gate-intro p.lead{font-size:1.02rem}
+.feats{gap:0;margin:28px 0 0;border-top:1px solid var(--line)}
+.feats li{padding:14px 0;border-bottom:1px solid var(--line);grid-template-columns:32px 1fr}
+.feats .ic{width:32px;height:32px;border-radius:8px;background:none;border:1px solid var(--line);color:var(--accent)}
+.feats .ic svg{width:17px;height:17px}
+.feats b{font-weight:600;font-size:.95rem}
+.login{border-radius:12px;padding:28px;box-shadow:none}
+.login h2{font-size:1.4rem}
+.matbox{font-size:1.8rem!important;border-radius:8px!important;min-height:64px!important;font-weight:600;letter-spacing:.2em}
+.whoami{border:1px solid var(--line);background:var(--surface-2);border-radius:10px}
+.whoami .av{font-weight:600}
+.whoami .nm{font-weight:600}
+.secure{font-size:.8rem}
+/* cédula */
+.hello h2{font-weight:600}
+.busca-ced input{border-width:1px;border-radius:8px}
+.cand{border-radius:10px;box-shadow:none}
+.cand:hover{transform:translateY(-2px);box-shadow:none}
+.cand:hover .ph{transform:none}
+.cand .n{border-radius:6px;box-shadow:none}
+.cand .nm{font-weight:600}
+.cand.special .ph{font-weight:700}
+.cand.pick{box-shadow:0 0 0 3px var(--gold);transform:translateY(-2px);animation:none}
+.ballot .cand{animation-duration:.3s;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes candIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.urna{border-radius:20px}
+.done h2{font-weight:600;font-size:1.8rem}
+.done-ic circle{stroke-width:3}
+.ifoto,.dicas{border-radius:8px}
+.ifoto img,.photo-pick img{border-radius:8px}
+.bignum{font-weight:600}
+@media (max-width:900px){ .gate{gap:22px;margin-top:22px} .gate-intro h2{font-size:1.7rem} }
+@media (max-width:560px){ .login{padding:22px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.done-ic path,.visor .selo circle,.visor .selo path{stroke-dashoffset:0}}
 </style>
 
@@ -972,7 +1038,7 @@ function loginRender(){
   var cfg=V.ballot.cfg;
   $("#app").innerHTML='<div class="gate"><div class="gate-intro">'+
       '<span class="eyebrow">'+esc(cfg.gestao||"Eleição CIPA")+' · votação aberta'+(cfg.votoFim?' até '+esc(fmtDT(cfg.votoFim)):'')+'</span>'+
-      '<h2>Sua escolha deixa o trabalho <em>mais seguro</em>.</h2>'+
+      '<h2>Vote nos representantes dos empregados na CIPA</h2>'+
       '<p class="lead">Escolha quem vai representar os colaboradores na Comissão Interna de Prevenção de Acidentes e de Assédio.</p>'+
       '<ul class="feats">'+
         '<li><span class="ic">'+ICO.lock+'</span><div><b>Voto secreto</b><span>A urna não guarda quem votou em quem.</span></div></li>'+
@@ -1608,8 +1674,8 @@ function inscricaoPage(){
 }
 function inscStep1(){
   I.c=null; I.foto=""; I.cod="";
-  $("#app").innerHTML='<div class="gate"><div class="gate-intro"><span class="eyebrow">Inscrição de candidatos</span>'+
-    '<h2>Candidate-se à <em>CIPA</em>.</h2><p class="lead">Represente seus colegas na Comissão Interna de Prevenção de Acidentes e de Assédio. Informe sua matrícula para começar.</p><p class="eyebrow" id="iPer" hidden style="margin-top:14px"></p></div>'+
+  $("#app").innerHTML='<div class="gate"><div class="gate-intro"><span class="eyebrow">Eleição da CIPA · inscrições abertas</span>'+
+    '<h2>Inscrição de candidato à CIPA</h2><p class="lead">Represente seus colegas na Comissão Interna de Prevenção de Acidentes e de Assédio. Informe sua matrícula para começar.</p><p class="eyebrow" id="iPer" hidden style="margin-top:14px"></p></div>'+
     '<div class="card login"><h2>Digite sua matrícula</h2><p class="muted" style="margin:0">Use o número do seu crachá ou holerite.</p>'+
     '<form id="fi" autocomplete="off" novalidate><div class="field"><label class="lbl" for="imat">Matrícula</label><input id="imat" class="matbox" inputmode="numeric" maxlength="6" placeholder="00000"></div>'+
     '<div id="ierr" class="note bad" hidden></div><button class="btn primary lg" type="submit" id="ibtn">Continuar</button></form><button class="btn ghost" type="button" id="iDes" style="margin-top:6px;width:100%">Já sou candidato e quero desistir</button></div></div>';
