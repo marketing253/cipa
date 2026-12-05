@@ -24,7 +24,7 @@
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: faixa institucional verde com a cruz de segurança como textura; entrada em duas colunas (apresentação + cartão), cédula em grade de fotos, urna em moldura de aparelho; administração com navegação lateral. */
 :root{
@@ -260,6 +260,26 @@ body.embed .tabs{flex-direction:row;flex-wrap:wrap;gap:6px}
 body.embed .tabs button{white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
 body.embed .tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
 body.embed .tabs button[aria-selected="true"]::before{display:none}
+/* dentro do /admin: mesmo visual sóbrio do painel (fundo liso, cartões sem sombra, abas sublinhadas, IBM Plex) */
+body.embed{
+  --bg:#f4f5f7; --surface:#fff; --surface-2:#f7f8fa; --ink:#141a2b; --muted:#5b6275; --line:#e2e5eb; --line-2:#cfd4de;
+  --accent:#2f3a8f; --accent-strong:#232c73; --accent-soft:#eceefa; --bar:#2f3a8f; --bar-track:#e2e5eb;
+  --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --r:10px; --r-sm:8px; --shadow:none; --shadow-lg:none;
+  background:var(--bg);font-size:15px;padding-inline:2px;font-feature-settings:"tnum" 1}
+html:has(body.embed){background:#f4f5f7}
+body.embed h1,body.embed h2,body.embed h3{font-weight:600;letter-spacing:-.015em}
+body.embed .tabs{gap:4px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.embed .tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;padding:12px 12px 11px;font-weight:500;color:var(--muted)}
+body.embed .tabs button:hover{background:none;color:var(--ink)}
+body.embed .tabs button[aria-selected="true"]{background:none;color:var(--ink);border-bottom-color:var(--accent);font-weight:600;box-shadow:none}
+body.embed .card{box-shadow:none;border-color:var(--line)}
+body.embed .btn{border-radius:8px;font-weight:500;min-height:40px;padding:8px 16px}
+body.embed .btn:active:not(:disabled){transform:translateY(1px)}
+body.embed .btn.primary{box-shadow:none}
+body.embed .kpi .v{font-weight:600}
+body.embed .pill{border-radius:6px}
+body.embed .note{border-radius:8px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .kpi{padding:18px 20px}
 .kpi .v{font-family:var(--f-display);font-weight:700;font-size:2.3rem;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}

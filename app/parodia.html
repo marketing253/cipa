@@ -17,7 +17,7 @@
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Mesma estrutura da urna, mas em roxo/magenta para não confundir com a eleição (azul); aqui a letra é a estrela: fonte grande e legível nos cartões dos jurados. */
 :root{
@@ -511,6 +511,141 @@ th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu
   .folha img{display:block;max-width:100%;max-height:250mm;margin:4mm auto;page-break-inside:avoid}
 }
 .print-only{display:none}
+
+/* =====================================================================
+   PAINEL /admin · visual sóbrio (12/2026)
+   Só vale dentro do painel (html.painel); as telas do colaborador, o telão e a TV ficam como estão.
+   Uma cor de marca (azul Redentor), dourado só como detalhe, fundos lisos, sem degradê nem emoji.
+   ===================================================================== */
+html.painel{
+  --bg:#f4f5f7; --surface:#fff; --surface-2:#f7f8fa; --ink:#141a2b; --muted:#5b6275; --line:#e2e5eb; --line-2:#cfd4de;
+  --accent:#2f3a8f; --accent-strong:#232c73; --accent-soft:#eceefa; --gold:#c98f00;
+  --ok:#137a46; --ok-soft:#e5f3ea; --bad:#b42318; --bad-soft:#fcebe9; --warn:#8a5a00; --warn-soft:#fdf3dc; --amber-soft:#fdf3dc; --amber-ink:#6b4a00;
+  --f-display:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --r:10px; --r-sm:8px; --shadow:none}
+html.painel body{background:var(--bg);font-size:15px;padding:0 0 48px;font-feature-settings:"tnum" 1}
+html.painel h1,html.painel h2,html.painel h3{font-weight:600;letter-spacing:-.015em}
+html.painel .wrap{max-width:1360px;padding:0 24px}
+/* barra de cima: branca, logo sem moldura */
+html.painel .band{background:var(--surface);color:var(--ink);margin:0 0 24px;padding:10px 0;border-bottom:1px solid var(--line);box-shadow:inset 0 3px 0 var(--gold)}
+html.painel .mark{height:auto;padding:0;background:none;border-radius:0}
+html.painel .mark img{height:38px}
+html.painel .band h1{font-size:1.05rem;color:var(--ink);font-weight:600}
+html.painel .band .sub{color:var(--muted);font-size:.8rem}
+html.painel .quem{color:var(--muted)}
+html.painel .quem .btn{color:var(--ink);background:var(--surface);border-color:var(--line-2)}
+/* menu lateral */
+html.painel .shell{grid-template-columns:232px minmax(0,1fr);gap:28px}
+html.painel .menu{top:20px;background:none;border:0;padding:0;gap:2px;box-shadow:none}
+html.painel .menu .mh{padding:0 12px 8px;font-size:.7rem;letter-spacing:.08em;font-weight:600}
+html.painel .menu button{position:relative;padding:9px 12px;border-radius:8px;gap:12px;color:var(--muted);transition:background .15s,color .15s}
+html.painel .menu button .i{width:20px;height:20px;background:none;border-radius:0;font-size:1rem;color:inherit}
+html.painel .menu button b{font-weight:500;font-size:.93rem}
+html.painel .menu button small{display:none}
+html.painel .menu button:hover{background:#e9ebf0;color:var(--ink)}
+html.painel .menu button[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+html.painel .menu button[aria-current="page"]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--gold)}
+html.painel .menu button[aria-current="page"] b{font-weight:600}
+html.painel .menu button[aria-current="page"] .i{background:none;color:var(--accent)}
+html.painel .menu .eu{margin-top:14px;padding:12px;border-top:1px solid var(--line);font-size:.8rem}
+html.painel .eleicao{border:0;border-radius:0;background:transparent;box-shadow:none;height:calc(100vh - 110px)}
+html.painel h3 .n{display:inline-block;margin-left:6px;padding:0 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;font-weight:600;vertical-align:2px}
+html.painel .subnav{scrollbar-width:none} html.painel .subnav::-webkit-scrollbar{display:none}
+/* cabeçalho de cada seção */
+html.painel .phead .pic{display:none}
+html.painel .phead h2{font-size:1.65rem;margin-top:4px}
+html.painel .phead .tema{font-size:.92rem}
+html.painel .lbl{font-size:.7rem;letter-spacing:.08em;font-weight:600}
+html.painel .phead .st,html.painel .st{border-radius:6px;font-weight:600;font-size:.78rem}
+/* números */
+html.painel .stats{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+html.painel .stat{background:none;border:0;border-radius:0;box-shadow:none;padding:18px 20px;border-left:1px solid var(--line)}
+html.painel .stat:first-child{border-left:0}
+html.painel .stat::before{display:none}
+html.painel .stat .si{display:none}
+html.painel .stat b{font-size:1.9rem;font-weight:600;letter-spacing:-.02em}
+html.painel .stat.alerta b{color:var(--warn)}
+html.painel .stat span.l{font-size:.82rem}
+html.painel .stat .pb{height:4px;background:var(--line)} html.painel .stat .pb i{background:var(--accent)}
+@media (max-width:759px){html.painel .stat:nth-child(odd){border-left:0} html.painel .stat:nth-child(n+3){border-top:1px solid var(--line)}}
+/* abas e filtros */
+html.painel .subnav{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;box-shadow:none;gap:4px}
+html.painel .subnav button{padding:12px 12px 11px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:7px}
+html.painel .subnav button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+html.painel .subnav .n,html.painel .subnav button[aria-pressed="true"] .n{background:var(--surface-2);color:var(--muted);border:1px solid var(--line);font-weight:600}
+html.painel .tabs{gap:0;display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--surface)}
+html.painel .tabs button{border:0;border-left:1px solid var(--line-2);border-radius:0;padding:7px 14px;font-weight:500;background:none}
+html.painel .tabs button:first-child{border-left:0}
+html.painel .tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+html.painel .seg{border-radius:8px} html.painel .seg button{border-radius:6px;font-weight:600} html.painel .seg button[aria-pressed="true"]{background:var(--ink)}
+/* cartões, botões, campos */
+html.painel .card,html.redentor.painel .card{border:1px solid var(--line);border-top:1px solid var(--line);box-shadow:none;border-radius:var(--r)}
+html.painel .pad{padding:20px 22px}
+html.painel .btn{border-radius:8px;font-weight:500;min-height:40px;padding:8px 16px;transition:background .15s,border-color .15s,transform .08s}
+html.painel .btn:active:not(:disabled){transform:translateY(1px)}
+html.painel .btn:hover{border-color:#9aa1b2;background:var(--surface-2)}
+html.painel .btn.primary,html.redentor.painel .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+html.painel .btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+html.painel .btn.ok{background:var(--ok);border-color:var(--ok)} html.painel .btn.ok:hover{background:#0f6439}
+html.painel .btn.danger{background:var(--surface);border-color:#e7b4ae} html.painel .btn.danger:hover{background:var(--bad-soft)}
+html.painel .btn.ghost{background:none;border-color:transparent} html.painel .btn.ghost:hover{background:#e9ebf0}
+html.painel .btn.sm{min-height:32px;padding:4px 10px;font-size:.85rem}
+html.painel .btn.lg{min-height:48px}
+html.painel .field>span{font-weight:500;font-size:.88rem}
+html.painel .field input,html.painel .field select,html.painel .field textarea,html.painel .busca{border:1px solid var(--line-2);border-radius:8px;min-height:42px}
+html.painel .field input:focus,html.painel .field select:focus,html.painel .field textarea:focus{box-shadow:0 0 0 3px var(--accent-soft)}
+html.painel .note{border-radius:8px;border:1px solid transparent}
+html.painel .note.info{background:var(--surface);border-color:var(--line);color:var(--ink)}
+html.painel .pill{border-radius:6px;font-weight:600;font-size:.76rem;padding:3px 9px}
+html.painel .nivel{border-radius:6px;font-weight:600} html.painel .nivel.comissao{background:var(--accent)} html.painel .nivel.jurado{background:#f6e3b0;color:#4d3800}
+html.painel .vazio{border:1px dashed var(--line-2);border-radius:var(--r);background:var(--surface)}
+html.painel .vazio.grande .vi{color:var(--muted)}
+html.painel table th{font-weight:600;letter-spacing:.06em}
+html.painel .cab .n{border-radius:6px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+/* paródias para aprovar */
+html.painel .ap{border:1px solid var(--line);border-left:3px solid var(--gold);box-shadow:none;padding:18px 20px}
+html.painel .ap.aprovada{border-left-color:var(--ok)} html.painel .ap.recusada{border-left-color:var(--line-2);opacity:1}
+html.painel .ap.recusada h3{color:var(--muted)}
+html.painel .ap .cab h3{font-size:1.12rem}
+html.painel .ap .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html.painel .ap summary{color:var(--accent);font-weight:500}
+html.painel .ap .decide .btn{min-height:44px;flex:0 1 180px}
+html.painel .letra-txt{border-radius:8px;font-size:1rem}
+/* presença */
+html.painel .evhero{background:var(--ink);border-bottom:0;box-shadow:inset 0 3px 0 var(--gold);border-radius:var(--r)}
+html.painel .evhero .lbl{color:#e8c56a}
+html.painel .kpi{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);border-radius:8px}
+html.painel .kpi b{color:#fff;font-weight:600}
+html.painel .act{border:1px solid var(--line);border-radius:var(--r);box-shadow:none;padding:16px 18px;gap:6px}
+html.painel .act .i{font-size:1rem;color:var(--accent);width:22px;height:22px}
+html.painel .act b{font-weight:600;font-size:1rem}
+html.painel .act:hover:not([disabled]){border-color:var(--accent)}
+html.painel .act.prim{background:var(--accent);color:#fff} html.painel .act.prim .i{color:#fff} html.painel .act.prim small{color:#d7dbf5}
+html.painel .act.ouro{background:#fbf1d6;color:var(--ink);border-color:#efd99a} html.painel .act.ouro .i{color:var(--gold)} html.painel .act.ouro small{color:#6b4a00}
+html.painel .novoev{border:1px dashed var(--line-2);background:var(--surface);border-radius:var(--r)}
+html.painel .novoev:hover{border-color:var(--accent);box-shadow:none}
+html.painel .novoev .i{background:var(--accent-soft);color:var(--accent);border-radius:10px;width:46px;height:46px;font-size:1.4rem}
+html.painel .evcard{border:1px solid var(--line);box-shadow:none}
+html.painel .evcard:hover{border-color:var(--accent)}
+html.painel .evbar button{border-radius:8px}
+html.painel .evbar button[aria-pressed="true"]{background:var(--ink);box-shadow:none}
+html.painel .evbar button[aria-pressed="true"] small{color:#e8c56a}
+html.painel .gan .pos{background:#f6e3b0;color:#4d3800}
+html.painel .sit.sorteado{background:#f6e3b0;color:#4d3800}
+html.painel .graf .trilho i,html.painel .est-print .b{background:var(--accent)}
+html.painel .ganhador,html.painel .ci-sorte{background:var(--ink)}
+html.painel .lk{border:1px solid var(--line);box-shadow:none}
+html.painel .lk .ic{background:var(--accent-soft);color:var(--accent);font-size:1.6rem}
+html.painel .ao-vivo{font-weight:600}
+/* ícones (trocam os emojis no painel) */
+.ico{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;flex:none}
+.ico svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu .i .ico,.act .i .ico,.novoev .i .ico,.lk .ic .ico{width:100%;height:100%}
+.vazio.grande .vi .ico{width:32px;height:32px}
+.ico.ouro{color:#c98f00} .ico.prata{color:#8a93a6} .ico.bronze{color:#a8642c}
+@media (max-width:860px){html.painel .shell{grid-template-columns:1fr} html.painel .menu{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;border-bottom:1px solid var(--line)} html.painel .menu .eu,html.painel .menu .mh{display:none} html.painel .menu button[aria-current="page"]::before{left:12px;right:12px;top:auto;bottom:0;width:auto;height:2px}}
+@media (max-width:600px){html.painel .wrap{padding:0 14px} html.painel .tabs{display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none} html.painel .tabs button{flex:none;white-space:nowrap} html.painel .phead h2{font-size:1.4rem}}
+@media (prefers-reduced-motion:reduce){html.painel .btn,html.painel .menu button{transition:none}}
 </style>
 </head>
 <body>
@@ -545,6 +680,87 @@ var tt;
 function toast(m){ var t=$(".toast"); if(!t){ t=document.createElement("div"); t.className="toast"; document.body.appendChild(t); }
   t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(function(){ t.hidden=true; },3200); }
 function store(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k); if(v===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v); }catch(e){ return null; } }
+
+/* ---------- ícones do painel ----------
+   No /admin os emojis viram ícones de traço (desenho no estilo Lucide). Fica num lugar só: o texto das telas
+   continua com o emoji e a troca acontece quando a tela aparece. Telão, TV e telas do colaborador não mudam. */
+var ICO={
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  checkc:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  printer:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11"/><path d="M12 13v4M8.5 21h7M9.5 17h5l.5 4h-6z"/>',
+  tv:'<rect x="2.5" y="5" width="19" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  alert:'<path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  scale:'<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z"/>',
+  hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L6 14"/>',
+  key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M16 7l3 3M18.5 4.5l2 2"/>',
+  down:'<path d="M12 4v12M6 11l6 6 6-6M4 21h16"/>',
+  up:'<path d="M12 20V8M6 13l6-6 6 6M4 3h16"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  plusc:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3z"/><path d="M14.7 6.3 17 4l3 3-2.3 2.3"/>',
+  building:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2"/>',
+  vote:'<path d="M4 13h16v8H4z"/><path d="M8 13V4h8v9M10 8l1.5 1.5L14 7"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+  idcard:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.6-2.2 3-2.2s2.5.7 3 2.2M15 10h3M15 14h3"/>',
+  pencil:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  medal:'<circle cx="12" cy="15" r="5"/><path d="M8.5 11 6 3h4l2 5 2-5h4l-2.5 8"/>',
+  hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/>',
+  home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+  ticket:'<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  thumb:'<path d="M7 10v11H4V10zM7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 21H7"/>',
+  trend:'<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
+  sound:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>'
+};
+var EMO={"📁":"folder","✔":"check","✓":"check","✅":"checkc","🎉":"checkc","🖨":"printer","📷":"camera","👥":"users","👤":"user","🏆":"trophy","📺":"tv","🎤":"mic","📋":"clip",
+  "⚙":"gear","⚠":"alert","🎵":"music","📦":"box","📊":"chart","⚖":"scale","🕘":"clock","🔗":"link","🎁":"gift","🙋":"hand","🔑":"key","⬇":"down","⬆":"up","🆕":"plusc",
+  "⛔":"ban","🗑":"trash","🏁":"flag","🧰":"wrench","🏢":"building","🗳":"vote","🛡":"shield","📨":"mail","📥":"inbox","🪪":"idcard","✏":"pencil","↩":"undo","❔":"help",
+  "🎬":"film","🥇":"medal ouro","🥈":"medal prata","🥉":"medal bronze","📝":"pencil","⏳":"hourglass","➕":"plus","🏠":"home","🎟":"ticket","🔒":"lock","🔓":"unlock",
+  "👍":"thumb","📈":"trend","🔊":"sound"};
+var EMO_RE=new RegExp("("+Object.keys(EMO).join("|")+")️? ?","g");
+function icoSvg(nome){ var p=nome.split(" "); return '<span class="ico'+(p[1]?" "+p[1]:"")+'" aria-hidden="true"><svg viewBox="0 0 24 24">'+(ICO[p[0]]||"")+'</svg></span>'; }
+function trocarEmojis(raiz){
+  if(!document.documentElement.classList.contains("painel")||!raiz||raiz.nodeType!==1&&raiz.nodeType!==3) return;
+  var nos=[];
+  if(raiz.nodeType===3) nos=[raiz];
+  else { if(raiz.closest&&raiz.closest(".tv,.telao,#impressao")) return;
+    var w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      var p=n.parentNode; if(!p||/^(OPTION|TEXTAREA|SCRIPT|STYLE|TITLE)$/.test(p.nodeName)||p.closest(".tv,.telao,#impressao")) return NodeFilter.FILTER_REJECT;
+      EMO_RE.lastIndex=0; return EMO_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP; }});
+    while(w.nextNode()) nos.push(w.currentNode); }
+  nos.forEach(function(n){
+    var p=n.parentNode; if(!p||/^(OPTION|TEXTAREA)$/.test(p.nodeName)) return;
+    EMO_RE.lastIndex=0; if(!EMO_RE.test(n.nodeValue)) return;
+    var s=document.createElement("span"); s.innerHTML=esc(n.nodeValue).replace(EMO_RE,function(m,e){ return icoSvg(EMO[e])+(/ $/.test(m)?" ":""); });
+    var f=document.createDocumentFragment(); while(s.firstChild) f.appendChild(s.firstChild); p.replaceChild(f,n);
+  });
+}
+new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(trocarEmojis); if(m.type==="characterData") trocarEmojis(m.target); }); })
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
 function dataBr(iso){ if(!iso) return ""; var d=new Date(iso); if(isNaN(d)) return iso; return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }
 function localBr(v){ if(!v) return ""; var p=v.split("T"); var d=p[0].split("-"); return d[2]+"/"+d[1]+"/"+d[0]+" às "+p[1]; }
 var STATUS={pendente:"Aguardando aprovação",aprovada:"Aprovada",recusada:"Não aprovada"};
