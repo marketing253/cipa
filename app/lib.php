@@ -590,11 +590,14 @@ function api_saveAgenda($t, $a): array {
 }
 
 /* mesma regra de apurar() em urna.html */
-function api_resultado($t): array {
+/* Na tela a foto vai como endereço (/foto-cand/...): com as fotos embutidas a resposta passava de vários MB e a
+   Apuração e a Auditoria demoravam a abrir. Só o histórico ($embutirFotos) guarda as fotos inteiras, porque
+   depois de finalizar os candidatos são apagados. */
+function api_resultado($t, $embutirFotos = false): array {
     exige_admin($t);
     $cfg = cfg();
     if ($cfg['status'] !== 'encerrada') falha('A apuração só é liberada após o encerramento da votação.');
-    $p = db(); $cands = candidatos();
+    $p = db(); $cands = $embutirFotos === true ? candidatos() : candidatos_leves();
     $cont = array_fill_keys(array_column($cands, 'numero'), 0); $brancos = 0; $nulos = 0; $total = 0;
     foreach ($p->query('SELECT voto, COUNT(*) n FROM votos GROUP BY voto') as $v) {
         $n = (int)$v['n']; $total += $n;
@@ -740,7 +743,7 @@ function inscrito_dados($m): array {
 
 /* Extrato de auditoria: participação (quem votou, quando, de onde) + boletim + registro.
    Não existe — e não pode existir — ligação entre a matrícula e o voto. */
-function api_auditoria($t): array {
+function api_auditoria($t, $embutirFotos = false): array {
     exige_admin($t);
     $p = db(); $cfg = cfg();
     $vot = $p->query('SELECT matricula,nome,setor,votou_em,comprovante,voto_ip,voto_disp,voto_aparelho,voto_totem,voto_canal
@@ -766,7 +769,7 @@ function api_auditoria($t): array {
         $alertas[] = ['nivel' => 'medio', 'texto' => count($l) . " votos fora do totem pela mesma rede (IP $ip). Normal se for o Wi-Fi da empresa; confira se não for.", 'em' => $l[0]['em']];
 
     $res = null;
-    if ($cfg['status'] === 'encerrada') { $res = api_resultado($t); unset($res['cfg']); }
+    if ($cfg['status'] === 'encerrada') { $res = api_resultado($t, $embutirFotos === true); unset($res['cfg']); }
     return [
         'cfg' => $cfg, 'emitido' => agora(), 'emitidoIp' => ip(), 'votantes' => $vot, 'alertas' => $alertas,
         'aptos' => (int)$p->query('SELECT COUNT(*) FROM eleitores')->fetchColumn(),
@@ -904,7 +907,7 @@ function api_eleFinalizar($t, $titulo = ''): array {
     exige_admin($t);
     $cfg = cfg();
     if ($cfg['status'] !== 'encerrada') falha('Só dá para guardar no histórico depois que a votação for encerrada e apurada.');
-    $dados = api_auditoria($t);   // resultado, quem votou, alertas, zerésima/hash e registro completo
+    $dados = api_auditoria($t, true);   // resultado (com as fotos inteiras), quem votou, alertas, zerésima/hash e registro completo
     $dados['atas'] = kv_get('atas', []);
     $dados['canais'] = canais_estat();
     $dados['desistencias'] = des_lista(true);

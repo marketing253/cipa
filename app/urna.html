@@ -2428,7 +2428,7 @@ function editalResultado(r){
   var c=r.cfg, logo=$(".mark img").getAttribute("src");
   var tit=r.candidatos.filter(function(x){return x.situacao==="Titular";}), sup=r.candidatos.filter(function(x){return x.situacao==="Suplente";});
   function cartao(x, grande){
-    return '<div class="el'+(grande?' g':'')+'"><img src="'+esc(x.foto||avatar(x.nome))+'" alt=""><div class="nn">'+esc(x.numero)+'</div>'+
+    return '<div class="el'+(grande?' g':'')+'"><img src="'+esc(x.foto?new URL(x.foto,location.href).href:avatar(x.nome))+'" alt=""><div class="nn">'+esc(x.numero)+'</div>'+
       '<b>'+esc(x.nome)+'</b>'+(x.escala&&x.escala!==x.nome?'<i>'+esc(x.escala)+'</i>':'')+(x.cargo?'<span>'+esc(x.cargo)+'</span>':'')+
       '<em>'+x.votos+' voto'+(x.votos===1?'':'s')+'</em></div>';
   }
@@ -2469,7 +2469,12 @@ function editalResultado(r){
   var w=window.open("","_blank");
   if(!w){ toast("O navegador bloqueou a nova janela. Permita pop-ups para este site."); return; }
   w.document.open(); w.document.write(html); w.document.close();
-  setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },500);
+  /* as fotos agora vêm por endereço: imprime depois que carregarem (ou em 6 s, no máximo) */
+  var imgs=[].slice.call(w.document.images), falta=imgs.length, feito=false;
+  function imprimir(){ if(feito) return; feito=true; setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },300); }
+  imgs.forEach(function(im){ if(im.complete){ if(--falta<=0) imprimir(); } else im.onload=im.onerror=function(){ if(--falta<=0) imprimir(); }; });
+  if(!imgs.length) imprimir();
+  setTimeout(imprimir,6000);
 }
 function extratoPdf(au){
   var c=au.cfg, r=au.resultado, logo=$(".mark img").getAttribute("src");
