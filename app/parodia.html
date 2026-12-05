@@ -560,6 +560,11 @@ html.painel .menu button[aria-current="page"]{background:var(--surface);color:va
 html.painel .menu button[aria-current="page"]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--gold)}
 html.painel .menu button[aria-current="page"] b{font-weight:600}
 html.painel .menu button[aria-current="page"] .i{background:none;color:var(--accent)}
+html.painel .submenu{display:flex;flex-direction:column;gap:1px;margin:2px 0 8px 22px;padding-left:10px;border-left:1px solid var(--line)}
+html.painel .submenu button{display:block;text-align:left;border:0;background:none;padding:6px 10px;border-radius:6px;font-size:.88rem;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.painel .submenu button:hover{background:#e9ebf0;color:var(--ink)}
+html.painel .submenu button[aria-current="true"]{color:var(--ink);font-weight:600;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+html.painel .submenu .sub-vazio{font-size:.82rem;color:var(--muted);padding:6px 10px}
 html.painel .menu .eu{margin-top:14px;padding:12px;border-top:1px solid var(--line);font-size:.8rem}
 html.painel .eleicao{border:0;border-radius:0;background:transparent;box-shadow:none;height:calc(100vh - 110px)}
 html.painel h3 .n{display:inline-block;margin-left:6px;padding:0 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;font-weight:600;vertical-align:2px}
@@ -656,7 +661,7 @@ html.painel .ao-vivo{font-weight:600}
 .menu .i .ico,.act .i .ico,.novoev .i .ico,.lk .ic .ico{width:100%;height:100%}
 .vazio.grande .vi .ico{width:32px;height:32px}
 .ico.ouro{color:#c98f00} .ico.prata{color:#8a93a6} .ico.bronze{color:#a8642c}
-@media (max-width:860px){html.painel .shell{grid-template-columns:1fr} html.painel .menu{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;border-bottom:1px solid var(--line)} html.painel .menu .eu,html.painel .menu .mh{display:none} html.painel .menu button[aria-current="page"]::before{left:12px;right:12px;top:auto;bottom:0;width:auto;height:2px}}
+@media (max-width:860px){html.painel .shell{grid-template-columns:1fr} html.painel .menu{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;border-bottom:1px solid var(--line)} html.painel .menu .eu,html.painel .menu .mh,html.painel .submenu{display:none} html.painel .menu button[aria-current="page"]::before{left:12px;right:12px;top:auto;bottom:0;width:auto;height:2px}}
 @media (max-width:600px){html.painel .wrap{padding:0 14px} html.painel .tabs{display:flex;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none} html.painel .tabs button{flex:none;white-space:nowrap} html.painel .phead h2{font-size:1.4rem}}
 @media (prefers-reduced-motion:reduce){html.painel .btn,html.painel .menu button{transition:none}}
 </style>
@@ -1022,8 +1027,10 @@ function montarPainel(){
   app=RAIZ; document.documentElement.classList.remove("entrar"); document.documentElement.classList.add("painel","redentor");
   if(!EU) api("acessoEu",AT).then(function(x){ EU=x; var e=$(".menu .eu b"); if(e) e.textContent=x.nome; }).catch(function(){});
   RAIZ.innerHTML='<div class="shell"><nav class="menu" aria-label="Menu do painel"><div class="mh">Painel da CIPA</div>'+
-    MENU.map(function(m){ return '<button data-sec="'+m[0]+'"'+(SECAO===m[0]?' aria-current="page"':'')+'><span class="i">'+m[1]+'</span><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'; }).join("")+
+    MENU.map(function(m){ return '<button data-sec="'+m[0]+'"'+(SECAO===m[0]?' aria-current="page"':'')+'><span class="i">'+m[1]+'</span><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'+
+      (m[0]==="eleicao"&&SECAO==="eleicao"?'<div class="submenu" id="eleSub" role="group" aria-label="Seções da eleição">'+subEleicao()+'</div>':''); }).join("")+
     '<div class="eu">Conectado: <b>'+esc(EU?EU.nome:"…")+'</b></div></nav><section class="conteudo" id="conteudo"><div class="loading">Carregando…</div></section></div>';
+  ligarSubEleicao();
   RAIZ.querySelectorAll("[data-sec]").forEach(function(b){ b.onclick=function(){ SECAO=b.dataset.sec; store("adm_secao",SECAO); if(SECAO==="parodias") ABA="parodias"; montarPainel(); }; });
   app=$("#conteudo");
   if(SECAO==="eleicao"){ quem('<span>'+esc(EU?EU.nome.split(" ")[0]:"Comissão")+'</span><button class="btn sm" id="sair">Sair</button>'); $("#sair").onclick=sair;
@@ -1034,6 +1041,22 @@ function montarPainel(){
   else carregarAdmin();
 }
 window.addEventListener("message",function(e){ if(e.origin===location.origin&&e.data&&e.data.cipa==="sair"&&PAGE==="admin") sair(); });
+/* submenu da eleição: a urna embutida manda as abas dela; clicar aqui troca a aba lá dentro */
+var ELE_ABAS=null;
+function subEleicao(){
+  if(!ELE_ABAS) return '<span class="sub-vazio">Carregando…</span>';
+  return ELE_ABAS.abas.map(function(t){ return '<button type="button" data-aba="'+esc(t[0])+'"'+(ELE_ABAS.atual===t[0]?' aria-current="true"':'')+'>'+esc(t[1])+'</button>'; }).join("");
+}
+function ligarSubEleicao(){
+  var s=$("#eleSub"); if(!s) return; s.innerHTML=subEleicao();
+  s.querySelectorAll("[data-aba]").forEach(function(b){ b.onclick=function(){
+    var f=$("iframe.eleicao"); if(f&&f.contentWindow) f.contentWindow.postMessage({cipa:"aba",tab:b.dataset.aba},location.origin);
+    ELE_ABAS.atual=b.dataset.aba; ligarSubEleicao(); }; });
+}
+window.addEventListener("message",function(e){
+  if(e.origin!==location.origin||!e.data||e.data.cipa!=="abas"||PAGE!=="admin") return;
+  ELE_ABAS={abas:e.data.abas||[],atual:e.data.atual}; ligarSubEleicao();
+});
 
 /* Configuração: quem entra no painel e com qual nível */
 function inicioPresenca(){
