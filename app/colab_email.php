@@ -7,7 +7,7 @@
  * (guarda o UID) e passa pelo mesmo colab_ler()/colab_aplicar() do n8n e do "Colar e-mail".
  *
  * Não há cron: a busca roda junto com as chamadas da API, no máximo a cada COLAB_EMAIL_INTERVALO segundos
- * (e sempre antes de alguém tentar entrar, então quem foi desligado já está bloqueado). Botão "Buscar agora" no painel.
+ * (depois de entregar a resposta, para não segurar quem está usando). Botão "Buscar agora" no painel.
  *
  * Configuração no EasyPanel (Ambiente do serviço) — a senha fica só lá, nunca no código:
  *   CIPA_EMAIL_USUARIO   e-mail da caixa que recebe os avisos do RH
@@ -32,7 +32,14 @@ function colab_email_estado(): array {
     return is_array($e) ? $e + ['ultima' => '', 'erro' => '', 'uidvalidity' => '', 'lidos' => [], 'aplicados' => 0, 'ultimoEmail' => ''] : [];
 }
 
-/* chamado em toda chamada da API: só busca se já passou o intervalo; nunca derruba a chamada */
+/* já passou o intervalo? (a API então responde primeiro e busca depois, sem segurar quem está usando) */
+function colab_email_devido(): bool {
+    if (!colab_email_cfg()) return false;
+    $e = colab_email_estado();
+    return $e['ultima'] === '' || time() - (int)strtotime($e['ultima']) >= COLAB_EMAIL_INTERVALO;
+}
+
+/* chamado depois da resposta da API: só busca se já passou o intervalo; nunca derruba a chamada */
 function colab_email_auto(): void {
     if (!colab_email_cfg()) return;
     $e = colab_email_estado();

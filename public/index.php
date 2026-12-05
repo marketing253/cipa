@@ -20,6 +20,17 @@ declare(strict_types=1);
 // servidor embutido do PHP (teste local): arquivos existentes saem direto
 if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH))) return false;
 
+/* a página (~270 KB) só vai de novo quando muda: o navegador confere pelo ETag e recebe 304.
+   O deflate do Apache acrescenta "-gzip" ao ETag, por isso a comparação é por "contém". */
+function servir_html(string $html): never {
+    $et = md5($html);
+    header('ETag: "' . $et . '"');
+    header('Cache-Control: no-cache');
+    if (str_contains((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''), $et)) { http_response_code(304); exit; }
+    echo $html;
+    exit;
+}
+
 $caminho = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $partes = $caminho === '' ? [] : explode('/', $caminho);
 $p = (string)($_GET['p'] ?? ($partes[0] ?? ''));
@@ -71,12 +82,10 @@ if ($p === 'parodia' || $p === 'jurados' || $p === 'qr' || $p === 'presenca' || 
     }
     $html = str_replace('</head>', '<script>window.__PAGE__=' . json_encode($p) . ';window.__TOK__=' . json_encode(preg_replace('/[^a-f0-9]/', '', $tok)) . ';</script></head>', $html);
     header('Content-Type: text/html; charset=utf-8');
-    header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: no-referrer');
-    echo $html;
-    exit;
+    servir_html($html);
 }
 if (!in_array($p, ['', 'comissao', 'inscricao', 'desistencia', 'foto', 'totem'], true)) {
     header('Location: /', true, 302);
@@ -112,9 +121,8 @@ $pos = strpos($html, "<script>\n(function(){");
 $html = $pos === false ? str_replace('</head>', $cfg . '</head>', $html) : substr_replace($html, $cfg . "\n", $pos, 0);
 
 header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header($embed ? 'X-Frame-Options: SAMEORIGIN' : 'X-Frame-Options: DENY');
 if ($embed) header("Content-Security-Policy: frame-ancestors 'self'");
 header('Referrer-Policy: no-referrer');
-echo $html;
+servir_html($html);

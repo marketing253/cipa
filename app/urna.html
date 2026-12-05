@@ -25,7 +25,7 @@
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: faixa institucional verde com a cruz de segurança como textura; entrada em duas colunas (apresentação + cartão), cédula em grade de fotos, urna em moldura de aparelho; administração com navegação lateral. */
 :root{
@@ -1013,7 +1013,7 @@ function phpApi(){
   }
   var api={};
   ["ballot","consultar","login","votar","adminLogin","adminSair","trocarSenha","adminData","saveConfig","saveCand","delCand",
-   "importar","status","resultado","gerarAta","fotoToken","fotoBuscar","fotoEnviar","inscConsultar","inscrever","auditoria","saveAgenda","recomecar","pedirFoto","inscNovaFoto","eleFinalizar","eleEdicao","desistConsultar","desistir","desistencia"].forEach(function(k){
+   "importar","status","resultado","gerarAta","fotoToken","fotoBuscar","fotoEnviar","inscConsultar","inscrever","auditoria","saveAgenda","recomecar","pedirFoto","inscNovaFoto","eleFinalizar","eleEdicao","desistConsultar","desistir","desistencia","adminVivo"].forEach(function(k){
     api[k]=function(){ return call.apply(null,[k].concat(Array.prototype.slice.call(arguments))); };
   });
   return api;
@@ -1336,13 +1336,13 @@ function adminLogout(){
   if(API.demo){ try{ if(location.hash) history.replaceState(null,"",location.pathname+location.search); }catch(e){} show("voter"); } else adminStart();
 }
 function adminLoad(){
-  API.adminData(A.t).then(function(d){ A.d=d; setHeader(d.cfg); adminRender(); }, function(e){
+  API.adminData(A.t).then(function(d){ A.d=d; A.carga=Date.now(); setHeader(d.cfg); adminRender(); }, function(e){
     if(window.__EMBED__&&!/sess[aã]o/i.test(e.message||"")){ $("#app").innerHTML='<div class="card pad"><div class="note bad">'+esc(e.message||"Não foi possível carregar.")+'</div><button class="btn primary" type="button" id="denovo" style="margin-top:12px">Tentar de novo</button></div>'; $("#denovo").onclick=adminLoad; return; }
     A.t=null;
     if(window.__EMBED__){ $("#app").innerHTML='<div class="card pad"><p>Sessão encerrada. Entre de novo no painel.</p></div>'; try{ parent.postMessage({cipa:"sair"},location.origin); }catch(x){} return; }
     toast(e.message); adminStart(); });
 }
-function apply(p){ return p.then(function(d){ if(d && d.cfg){ A.d=d; setHeader(d.cfg);} A.confirm=null; adminRender(); return d; }, function(e){ toast(e.message); throw e; }); }
+function apply(p){ return p.then(function(d){ if(d && d.cfg){ A.d=d; A.carga=Date.now(); setHeader(d.cfg);} A.confirm=null; adminRender(); return d; }, function(e){ toast(e.message); throw e; }); }
 
 function statusPill(s){ return '<span class="pill '+(s==="preparacao"?"prep":s)+'">'+({preparacao:"Em preparação",aberta:"Votação aberta",encerrada:"Votação encerrada"}[s]||s)+'</span>'; }
 
@@ -1353,7 +1353,8 @@ function adminRender(){
   $("#app").innerHTML=html;
   $("#aSair").onclick=adminLogout;
   $$("[data-tab]").forEach(function(b){ b.onclick=function(){ A.tab=b.getAttribute("data-tab"); A.confirm=null; adminRender();
-    API.adminData(A.t).then(function(d){ var muda=JSON.stringify([d.candidatos.length,d.votantes,d.eleitores.length,d.cfg])!==JSON.stringify([A.d.candidatos.length,A.d.votantes,A.d.eleitores.length,A.d.cfg]) || d.candidatos.map(function(c){return c.numero+c.nome+(c.foto||"");}).join()!==A.d.candidatos.map(function(c){return c.numero+c.nome+(c.foto||"");}).join();
+    if(A.carga&&Date.now()-A.carga<20000) return;   // dados recentes: não baixa tudo de novo a cada clique
+    API.adminData(A.t).then(function(d){ A.carga=Date.now(); var muda=JSON.stringify([d.candidatos.length,d.votantes,d.eleitores.length,d.cfg])!==JSON.stringify([A.d.candidatos.length,A.d.votantes,A.d.eleitores.length,A.d.cfg]) || d.candidatos.map(function(c){return c.numero+c.nome+(c.foto||"");}).join()!==A.d.candidatos.map(function(c){return c.numero+c.nome+(c.foto||"");}).join();
       A.d=d; if(muda && !$("#overlay").innerHTML) adminRender(); },function(){}); }; });
   if(window.__EMBED__){   // o menu lateral do /admin mostra estas abas como submenu
     try{ sessionStorage.setItem("ele_aba",A.tab); parent.postMessage({cipa:"abas",abas:tabs,atual:A.tab},location.origin); }catch(e){}
@@ -1392,12 +1393,23 @@ function painelVivo(d){
     canaisHtml(d.canais)+
     '<div class="sect"><h3>Participação por Lotação</h3><div class="card pad setor-bars">'+(comLot?sb:'<span class="muted">A lotação aparece aqui depois que o cadastro de colaboradores for carregado com a coluna Lotação.</span>')+'</div></div>';
 }
-/* atualização ao vivo do Painel (a cada 15 s, só com a aba visível) */
+/* atualização ao vivo do Painel (a cada 15 s, só com a aba visível).
+   No servidor PHP usa a chamada leve adminVivo (contadores + quem votou) e junta aos dados que já estão na tela;
+   se a lista de colaboradores mudou de tamanho, busca tudo de novo. */
+function vivoDados(){
+  if(!API.adminVivo||!A.d) return API.adminData(A.t).then(function(d){ A.carga=Date.now(); return d; });
+  return API.adminVivo(A.t).then(function(v){
+    if(v.aptos!==A.d.eleitores.length) return API.adminData(A.t).then(function(d){ A.carga=Date.now(); return d; });
+    var em={}; (v.votaram||[]).forEach(function(x){ em[x[0]]=x[1]||""; });
+    var el=A.d.eleitores.map(function(e){ var vt=Object.prototype.hasOwnProperty.call(em,e.matricula); return vt===e.votou&&(!vt||em[e.matricula]===e.votouEm)?e:Object.assign({},e,{votou:vt,votouEm:vt?em[e.matricula]:""}); });
+    return Object.assign({},A.d,{cfg:v.cfg,urna:v.urna,canais:v.canais,votantes:(v.votaram||[]).length,eleitores:el});
+  });
+}
 function vivoIniciar(){
   clearInterval(A.vivo);
   A.vivo=setInterval(function(){
     if(!A.t || A.tab!=="painel" || document.visibilityState!=="visible") return;
-    API.adminData(A.t).then(function(d){
+    vivoDados().then(function(d){
       var mudouStatus = !A.d || d.cfg.status!==A.d.cfg.status;
       var antes = A.d ? A.d.votantes : d.votantes;
       A.d=d;

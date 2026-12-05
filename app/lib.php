@@ -195,8 +195,16 @@ function candidatos(): array {
 function foto_url(string $numero, string $foto): string {
     return $foto === '' ? '' : 'foto-cand/' . rawurlencode($numero) . '?v=' . substr(md5($foto), 0, 12);
 }
+/* sem ler as fotos inteiras do banco (a cédula é pedida a cada 30 s): a versão sai do tamanho e do final da foto */
 function candidatos_leves(): array {
-    return array_map(fn($c) => ['foto' => foto_url($c['numero'], $c['foto'])] + $c, candidatos());
+    $r = db()->query("SELECT numero,matricula,nome,escala,cargo,setor,admissao,origem,foto_pedido,foto_motivo,
+        CASE WHEN foto IS NULL OR foto = '' THEN '' ELSE length(foto) || ':' || substr(foto, -48) END AS fv FROM candidatos")->fetchAll();
+    usort($r, fn($a, $b) => strnatcmp((string)$a['numero'], (string)$b['numero']));
+    return array_map(function ($c) {
+        foreach ($c as $k => $v) $c[$k] = (string)($v ?? '');
+        $fv = $c['fv']; unset($c['fv']);
+        return ['foto' => $fv === '' ? '' : 'foto-cand/' . rawurlencode($c['numero']) . '?v=' . substr(md5($fv), 0, 12)] + $c;
+    }, $r);
 }
 function eleitores(): array {
     $r = db()->query('SELECT matricula,nome,escala,cargo,setor,codigo,votou,votou_em,comprovante FROM eleitores ORDER BY ordem')->fetchAll();
@@ -407,6 +415,17 @@ function api_trocarSenha($t, $atual, $nova, $usuario): array {
 }
 
 function api_adminData($t): array { exige_admin($t); return admin_data(); }
+/* painel ao vivo (a cada 15 s): só contadores e quem já votou, em vez da lista inteira de colaboradores */
+function api_adminVivo($t): array {
+    exige_admin($t);
+    $p = db();
+    return [
+        'cfg' => cfg(), 'urna' => (int)$p->query('SELECT COUNT(*) FROM votos')->fetchColumn(),
+        'aptos' => (int)$p->query('SELECT COUNT(*) FROM eleitores')->fetchColumn(),
+        'votaram' => $p->query('SELECT matricula, votou_em FROM eleitores WHERE votou=1')->fetchAll(PDO::FETCH_NUM),
+        'canais' => canais_estat(),
+    ];
+}
 
 function api_saveConfig($t, $c): array {
     exige_admin($t); $c = (array)$c; $cfg = cfg();

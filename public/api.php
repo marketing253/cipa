@@ -11,7 +11,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-const PERMITIDAS = ['ballot', 'consultar', 'login', 'votar', 'adminLogin', 'adminSair', 'trocarSenha', 'adminData',
+const PERMITIDAS = ['ballot', 'consultar', 'login', 'votar', 'adminLogin', 'adminSair', 'trocarSenha', 'adminData', 'adminVivo',
     'saveConfig', 'saveCand', 'delCand', 'importar', 'status', 'resultado', 'gerarAta', 'fotoToken', 'fotoBuscar',
     'fotoEnviar', 'inscConsultar', 'inscrever', 'auditoria', 'saveAgenda', 'recomecar', 'pedirFoto', 'inscNovaFoto',
     // histórico das eleições
@@ -32,8 +32,26 @@ const PERMITIDAS = ['ballot', 'consultar', 'login', 'votar', 'adminLogin', 'admi
 
 function responder($v, int $code = 200): never {
     http_response_code($code);
-    echo json_encode($v, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    $corpo = json_encode($v, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    if (empty($GLOBALS['ler_email_depois'])) { echo $corpo; exit; }
+    entregar_e_continuar($corpo);
+    colab_email_auto();   // a busca na caixa do RH (IMAP, pode levar segundos) roda com a resposta já entregue
     exit;
+}
+
+/* entrega a resposta inteira (tamanho conhecido, conexão fechada) e deixa o PHP seguir trabalhando */
+function entregar_e_continuar(string $corpo): void {
+    ignore_user_abort(true);
+    if (function_exists('apache_setenv')) @apache_setenv('no-gzip', '1');   // o deflate do Apache seguraria a resposta
+    if (str_contains((string)($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip')) {
+        $corpo = gzencode($corpo, 6); header('Content-Encoding: gzip'); header('Vary: Accept-Encoding');
+    }
+    header('Content-Length: ' . strlen($corpo));
+    header('Connection: close');
+    while (ob_get_level() > 0) ob_end_clean();
+    echo $corpo;
+    flush();
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') responder(['erro' => 'Método não permitido.'], 405);
@@ -44,7 +62,7 @@ if (!in_array($fn, PERMITIDAS, true)) responder(['erro' => 'Chamada desconhecida
 
 try {
     agenda_aplicar();   // abre/encerra sozinha no horário do cronograma
-    colab_email_auto(); // lê a caixa do RH (admitidos/demitidos) no máximo a cada 5 min
+    $GLOBALS['ler_email_depois'] = colab_email_devido(); // lê a caixa do RH no máximo a cada 5 min, depois de responder
     $f = 'api_' . $fn;
     $n = (new ReflectionFunction($f))->getNumberOfParameters();
     $args = array_pad(array_slice($args, 0, $n), $n, null);
