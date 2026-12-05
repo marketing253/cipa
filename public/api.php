@@ -5,6 +5,7 @@ require dirname(__DIR__) . '/app/lib.php';
 require dirname(__DIR__) . '/app/parodia.php';
 require dirname(__DIR__) . '/app/presenca.php';
 require dirname(__DIR__) . '/app/acesso.php';
+require dirname(__DIR__) . '/app/transferir.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -15,6 +16,8 @@ const PERMITIDAS = ['ballot', 'consultar', 'login', 'votar', 'adminLogin', 'admi
     'fotoEnviar', 'inscConsultar', 'inscrever', 'auditoria', 'saveAgenda', 'recomecar', 'pedirFoto', 'inscNovaFoto',
     // histórico das eleições
     'eleFinalizar', 'eleEdicao',
+    // trazer paródias, presença e colaboradores de outro servidor (cipa-teste → cipa)
+    'dadosResumo', 'dadosExportar', 'dadosImportar',
     // concurso de paródias
     'parInfo', 'parConsultar', 'parSalvar', 'parJuradoLogin', 'parJuradoDados', 'parValidar', 'parNota',
     'parAdmin', 'parFinalizar', 'parEdicao', 'parSaveCfg', 'parJurado', 'parExcluir',

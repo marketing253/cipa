@@ -831,7 +831,29 @@ function telaAcessos(){
           :'<p class="muted" style="margin:0">Nenhum jurado ainda.</p>')+'</div>'+
       '<div class="card pad row" style="justify-content:space-between"><div><b>Concurso de paródias</b><div class="small muted">Nome, tema, datas das inscrições e critérios de nota.</div></div><button class="btn" id="cfgpar">Abrir configuração da paródia</button></div>'+
       '<div class="card pad row" style="justify-content:space-between"><div><b>Eleição da CIPA</b><div class="small muted">Datas, vagas, verificação e senha do administrador ficam no painel da eleição.</div></div><button class="btn" id="cfgele">Abrir eleição</button></div>'+
+      '<div class="card pad stack"><h3 style="margin:0">Trazer dados de outro servidor</h3>'+
+        '<p class="small muted" style="margin:0">Para juntar dois sistemas: no servidor de origem clique em <b>Exportar dados</b> e baixe o arquivo; aqui, clique em <b>Importar arquivo</b>. '+
+        'Vão as paródias (concurso atual e histórico, notas e fotos), a presença (eventos, check-ins e brindes), o cadastro de colaboradores, os acessos da comissão e as configurações dessas partes. '+
+        '<b>A eleição não vai e não é alterada.</b> O arquivo tem a senha da caixa de e-mail do RH: apague depois de importar.</p>'+
+        '<div class="row"><button class="btn" id="dexp">⬇️ Exportar dados</button><button class="btn" id="dimp">⬆️ Importar arquivo</button><input type="file" id="dfile" accept=".json,application/json" hidden></div><div id="errd"></div></div>'+
     '</div>';
+    $("#dexp").onclick=function(){ var b=this; busy(b,true,"Exportando…");
+      api("dadosExportar",AT).then(function(x){ busy(b,false);
+        var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(x)],{type:"application/json"}));
+        a.download="cipa-dados-"+location.host.split(".")[0]+"-"+new Date().toISOString().slice(0,10)+".json"; document.body.appendChild(a); a.click(); a.remove();
+        toast("Arquivo baixado."); }).catch(function(e){ busy(b,false); erroEm($("#errd"),e.message); }); };
+    $("#dimp").onclick=function(){ $("#dfile").value=""; $("#dfile").click(); };
+    $("#dfile").onchange=function(){ var f=this.files[0]; if(!f) return; var b=$("#dimp");
+      f.text().then(function(txt){ var pac; try{ pac=JSON.parse(txt); }catch(e){ throw new Error("Esse arquivo não é o exportado pelo sistema."); }
+        if(!pac||pac.tipo!=="cipa-transferencia") throw new Error("Esse arquivo não é o exportado pelo sistema.");
+        return api("dadosResumo",AT).then(function(aqui){
+          var L=Object.keys(aqui.nomes).map(function(k){ return "• "+aqui.nomes[k]+": "+((pac.contagem||{})[k]||0)+" no arquivo"+(aqui.contagem[k]?" (aqui hoje: "+aqui.contagem[k]+")":""); });
+          if(!confirm("Importar os dados de "+(pac.origem||"outro servidor")+" (exportados em "+dataBr(pac.em)+")?\n\n"+L.join("\n")+
+            "\n\nParódias, presença e colaboradores daqui são TROCADOS pelos do arquivo. Os acessos da comissão se somam. A eleição não muda.")) return;
+          busy(b,true,"Importando…");
+          return api("dadosImportar",AT,pac).then(function(r){ busy(b,false); toast("Dados importados."); telaAcessos(); });
+        });
+      }).catch(function(e){ busy(b,false); erroEm($("#errd"),e.message); }); };
     $("#fa").onsubmit=function(ev){ ev.preventDefault(); var b=$("#ab"), m=$("#am").value.trim(); if(!m){ erroEm($("#erra"),"Digite a matrícula."); return; }
       busy(b,true,"Incluindo…"); api("acessoIncluir",AT,m,$("#an").value).then(function(){ toast("Acesso incluído."); telaAcessos(); }).catch(function(e){ busy(b,false); erroEm($("#erra"),e.message); }); };
     app.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick=function(){
