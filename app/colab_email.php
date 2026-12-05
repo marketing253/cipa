@@ -21,6 +21,7 @@ const COLAB_EMAIL_INTERVALO = 300;   // 5 min entre buscas automáticas
 const COLAB_EMAIL_ASSUNTO = '/admiti|admiss|demiti|demiss|deslig/';
 
 function colab_email_cfg(): ?array {
+    if (cliente_atual()) return null;   // a caixa do RH da variável do servidor é só da Redentor
     $u = trim((string)getenv('CIPA_EMAIL_USUARIO')); $s = (string)getenv('CIPA_EMAIL_SENHA');
     if ($u === '' || $s === '') return null;
     return ['usuario' => $u, 'senha' => str_replace(' ', '', $s), 'servidor' => trim((string)getenv('CIPA_EMAIL_SERVIDOR')) ?: 'imap.gmail.com',
@@ -51,7 +52,7 @@ function colab_email_auto(): void {
 function colab_email_buscar(): array {
     $cfg = colab_email_cfg();
     if (!$cfg) falha('A leitura do e-mail não está configurada (CIPA_EMAIL_USUARIO e CIPA_EMAIL_SENHA no EasyPanel).');
-    $dir = getenv('CIPA_DATA') ?: dirname(__DIR__) . '/data';
+    $dir = pasta_dados();
     $trava = @fopen($dir . '/colab-email.lock', 'c');
     if ($trava && !flock($trava, LOCK_EX | LOCK_NB)) return colab_email_estado() + ['novos' => 0];   // outra chamada já está buscando
     $e = colab_email_estado();

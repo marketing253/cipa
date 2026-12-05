@@ -14,6 +14,8 @@ declare(strict_types=1);
 // cronograma e registros sempre no horário de Brasília, mesmo se o servidor estiver em UTC
 date_default_timezone_set('America/Sao_Paulo');
 
+require_once __DIR__ . '/central.php';
+
 final class Erro extends RuntimeException {}
 
 function falha(string $msg): never { throw new Erro($msg); }
@@ -25,11 +27,8 @@ const SESSAO_ADMIN = 10 * 3600;
 const SESSAO_LONGA = 30 * 86400; // "manter conectado": 30 dias, renovados a cada uso
 const FOTO_MAX = 900000; // bytes do data URL (a tela grava 480x600 JPEG, ~60-120 KB)
 
-function pasta_dados(): string {
-    $d = getenv('CIPA_DATA') ?: dirname(__DIR__) . '/data';
-    if (!is_dir($d)) mkdir($d, 0750, true);
-    return $d;
-}
+/* pasta do cliente deste endereço (app/central.php); na instalação de sempre, /data */
+function pasta_dados(): string { return pasta_cliente(); }
 
 function db(): PDO {
     static $pdo = null;
@@ -124,7 +123,7 @@ function kv_set(string $k, $v): void {
 }
 function cfg(): array {
     return kv_get('cfg', []) + [
-        'titulo' => 'Eleição CIPA 2026', 'gestao' => 'Gestão 2026/2027', 'empresa' => 'Auto Viação Redentor',
+        'titulo' => 'Eleição CIPA 2026', 'gestao' => 'Gestão 2026/2027', 'empresa' => (cliente_atual()['nome'] ?? 'Auto Viação Redentor'),
         'cnpj' => '', 'estabelecimento' => 'Matriz', 'vagasTitulares' => 4, 'vagasSuplentes' => 4,
         'verificacao' => 'nenhuma', 'inscricoes' => 'sim', 'status' => 'preparacao',
         'abertura' => '', 'encerramento' => '', 'hash' => '',
@@ -387,6 +386,7 @@ function api_adminLogin($u, $s, $manter = false): array {
     $st = $p->prepare('SELECT COUNT(*) FROM falhas WHERE ip=?'); $st->execute([ip()]);
     if ((int)$st->fetchColumn() >= 8) falha('Muitas tentativas. Aguarde 15 minutos.');
     $ad = kv_get('admin');
+    if (!$ad && cliente_atual()) falha('Usuário ou senha incorretos.');   // cliente: a senha vem do painel 8ON, nunca da variável do servidor
     if (!$ad) {
         $env = (string)getenv('CIPA_ADMIN_SENHA');
         if (strlen($env) < 6) falha('Acesso ainda não configurado: defina a variável CIPA_ADMIN_SENHA no servidor.');

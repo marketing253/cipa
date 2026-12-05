@@ -23,6 +23,7 @@ if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_U
 /* a página (~270 KB) só vai de novo quando muda: o navegador confere pelo ETag e recebe 304.
    O deflate do Apache acrescenta "-gzip" ao ETag, por isso a comparação é por "contém". */
 function servir_html(string $html): never {
+    $html = cliente_personalizar($html);   // cliente da 8ON: nome, logo e cores dele (a Redentor fica igual)
     $et = md5($html);
     header('ETag: "' . $et . '"');
     header('Cache-Control: no-cache');
@@ -30,6 +31,10 @@ function servir_html(string $html): never {
     echo $html;
     exit;
 }
+
+/* vários clientes (app/central.php): endereço suspenso, vencido ou inexistente não abre nada */
+require_once dirname(__DIR__) . '/app/central.php';
+if ($msg = cliente_bloqueio()) cliente_pagina_bloqueio($msg);
 
 $caminho = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $partes = $caminho === '' ? [] : explode('/', $caminho);
@@ -48,6 +53,17 @@ if ($p === 'letra-foto') {
     header('Content-Type: ' . $m[1]);
     header('Cache-Control: private, max-age=31536000, immutable');
     header('X-Content-Type-Options: nosniff');
+    echo base64_decode($m[2]);
+    exit;
+}
+// logo do cliente da 8ON (na Redentor, a logo de sempre)
+if ($p === 'logo-cliente') {
+    $f = cliente_atual() ? cliente_logo() : '';
+    if (!preg_match('#^data:(image/(?:jpeg|png|webp|svg+xml));base64,(.+)$#s', $f, $m)) { header('Location: /logo-redentor.png', true, 302); exit; }
+    header('Content-Type: ' . $m[1]);
+    header('Cache-Control: public, max-age=300');
+    header('X-Content-Type-Options: nosniff');
+    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'");
     echo base64_decode($m[2]);
     exit;
 }
