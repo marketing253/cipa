@@ -192,7 +192,8 @@ function candidatos(): array {
 /* Nas telas a foto vai como endereço (/foto-cand/07?v=...), não embutida: a cédula e a atualização
    de 30 s ficam com poucos KB e cada celular baixa cada foto uma vez só (cache por versão). */
 function foto_url(string $numero, string $foto): string {
-    return $foto === '' ? '' : 'foto-cand/' . rawurlencode($numero) . '?v=' . substr(md5($foto), 0, 12);
+    // mesma versão de candidatos_leves (tamanho + final da foto), para o endereço ser igual em toda parte
+    return $foto === '' ? '' : 'foto-cand/' . rawurlencode($numero) . '?v=' . substr(md5(strlen($foto) . ':' . substr($foto, -48)), 0, 12);
 }
 /* sem ler as fotos inteiras do banco (a cédula é pedida a cada 30 s): a versão sai do tamanho e do final da foto */
 function candidatos_leves(): array {
@@ -252,7 +253,8 @@ function sessao(string $tipo, $t): ?string {
 function exige_admin($t): void {
     if (sessao('admin', $t) === null) falha('Sessão do administrador expirada.');
     // sessão longa (manter conectado) renova por mais 30 dias; a curta, por mais 10 horas
-    db()->prepare('UPDATE sessoes SET expira=CASE WHEN expira-? > ? THEN ? ELSE ? END WHERE token=?')
+    // CAST: o PDO manda os números como texto, e no SQLite número < texto sempre (a sessão longa caía para 10 horas)
+    db()->prepare('UPDATE sessoes SET expira=CASE WHEN expira-CAST(? AS INTEGER) > CAST(? AS INTEGER) THEN CAST(? AS INTEGER) ELSE CAST(? AS INTEGER) END WHERE token=?')
         ->execute([time(), SESSAO_ADMIN, time() + SESSAO_LONGA, time() + SESSAO_ADMIN, $t]);
 }
 function sessao_dur($manter): int { return $manter === true ? SESSAO_LONGA : SESSAO_ADMIN; }

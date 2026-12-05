@@ -80,7 +80,7 @@ try {
         if ($val !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $val)) sair(['erro' => 'Validade inválida.'], 422);
         $doms = array_key_exists('dominios', $r) ? (array)$r['dominios'] : explode(' ', (string)($atual['dominios'] ?? ''));
         $doms = array_values(array_unique(array_filter(array_map(fn($d) => preg_replace('#^https?://|/.*$#', '', strtolower(trim((string)$d))), $doms),
-            fn($d) => preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $d)))));
+            fn($d) => preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $d))));
         foreach ($doms as $d) {   // um domínio só pode ser de um cliente
             $st = $db->prepare("SELECT slug FROM clientes WHERE slug<>? AND (' ' || dominios || ' ') LIKE ?"); $st->execute([$slug, '% ' . $d . ' %']);
             if ($o = $st->fetchColumn()) sair(['erro' => "O domínio $d já é do cliente $o."], 422);

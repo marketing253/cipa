@@ -9,26 +9,31 @@ function t(string $nome, bool $cond) { global $ok, $ko; if ($cond) $ok++; else {
 $raiz = dirname(__DIR__);
 $CHAVE = str_repeat('k', 32);
 $env = ['CIPA_DATA' => $tmp, 'CIPA_ADMIN_SENHA' => 'senha-redentor', 'CIPA_BASE_DOMAIN' => 'cipa.8on.test', 'CIPA_CENTRAL_CHAVE' => $CHAVE,
-        'PATH' => getenv('PATH') ?: '', 'SYSTEMROOT' => getenv('SYSTEMROOT') ?: ''];
+        'PATH' => getenv('PATH') ?: '', 'SYSTEMROOT' => getenv('SYSTEMROOT') ?: '', 'PHPRC' => getenv('PHPRC') ?: '', 'TEMP' => getenv('TEMP') ?: '', 'TMP' => getenv('TMP') ?: ''];
 
-/* roda um script do servidor num processo próprio (o $_SERVER do PHP de linha de comando vem das variáveis de ambiente) */
-function roda(string $script, array $srv, string $corpo = ''): string {
-    global $env, $raiz;
-    $p = proc_open([PHP_BINARY, $raiz . '/' . $script], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $io, $raiz, $env + $srv);
-    fwrite($io[0], $corpo); fclose($io[0]);
-    $saida = stream_get_contents($io[1]); fclose($io[1]); fclose($io[2]); proc_close($p);
-    return $saida;
+/* sobe o servidor embutido do PHP com as variáveis do teste; o endereço (Host) vai em cada pedido */
+$porta = random_int(20000, 40000);
+$srv = proc_open([PHP_BINARY, '-S', "127.0.0.1:$porta", '-t', $raiz . '/public', $raiz . '/public/index.php'],
+    [0 => ['pipe', 'r'], 1 => ['file', $tmp . '/srv.log', 'a'], 2 => ['file', $tmp . '/srv.log', 'a']], $srvIo, $raiz, $env);
+register_shutdown_function(function () use ($srv) { proc_terminate($srv); });
+for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $porta); $i++) usleep(100000);
+
+function http(string $metodo, string $caminho, string $host, array $cab = [], string $corpo = ''): string {
+    global $porta;
+    $h = "Host: $host\r\nContent-Type: application/json\r\nConnection: close\r\n";
+    foreach ($cab as $k => $v) $h .= "$k: $v\r\n";
+    $ctx = stream_context_create(['http' => ['method' => $metodo, 'header' => $h, 'content' => $corpo, 'ignore_errors' => true, 'timeout' => 20]]);
+    return (string)@file_get_contents("http://127.0.0.1:$porta$caminho", false, $ctx);
 }
 function central(array $pedido, string $chave = ''): array {
     global $CHAVE;
-    return json_decode(roda('public/central.php', ['REQUEST_METHOD' => 'POST', 'HTTP_X_CENTRAL_CHAVE' => $chave ?: $CHAVE], json_encode($pedido)), true) ?: [];
+    return json_decode(http('POST', '/central.php', 'cipa.8on.test', ['X-Central-Chave' => $chave ?: $CHAVE], json_encode($pedido)), true) ?: [];
 }
 function api(string $host, string $fn, array $args = []): array {
-    return json_decode(roda('public/api.php', ['REQUEST_METHOD' => 'POST', 'HTTP_HOST' => $host, 'REMOTE_ADDR' => '10.0.0.9', 'SCRIPT_NAME' => '/api.php'],
-        json_encode(['fn' => $fn, 'args' => $args])), true) ?: [];
+    return json_decode(http('POST', '/api.php', $host, [], json_encode(['fn' => $fn, 'args' => $args])), true) ?: [];
 }
 function pagina(string $host, string $uri = '/'): string {
-    return roda('public/index.php', ['REQUEST_METHOD' => 'GET', 'HTTP_HOST' => $host, 'REQUEST_URI' => $uri, 'SCRIPT_NAME' => '/index.php']);
+    return http('GET', $uri, $host);
 }
 
 // a Redentor segue igual: banco em /data, senha da variável do servidor
@@ -55,7 +60,12 @@ $h = pagina('acme.cipa.8on.test');
 t('tela do cliente com o nome dele', str_contains($h, 'Acme Transportes') && !str_contains($h, 'Auto Viação Redentor'));
 t('tela do cliente com a cor dele', str_contains($h, '#0a7d4f') && !str_contains(strtolower($h), '#3e4095'));
 t('tela do cliente com a logo dele', str_contains($h, 'src="/logo-cliente"'));
-t('salvar de novo não troca a senha', (central(['acao' => 'salvar', 'slug' => 'acme', 'nome' => 'Acme Transportes'])['acesso'] ?? 'x') === null);
+$svg = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>');
+central(['acao' => 'salvar', 'slug' => 'acme', 'logo' => $svg]);
+t('logo do cliente servida', str_contains(http('GET', '/logo-cliente', 'acme.cipa.8on.test'), '<svg'));
+t('redentor segue com a logo dela', !str_contains(http('GET', '/logo-cliente', 'cipa.redentorhub.com.br'), '<svg'));
+$r2 = central(['acao' => 'salvar', 'slug' => 'acme', 'nome' => 'Acme Transportes']);
+t('salvar de novo não troca a senha', array_key_exists('acesso', $r2) && $r2['acesso'] === null);
 
 // lista
 $l = central(['acao' => 'listar']);

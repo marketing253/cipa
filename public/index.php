@@ -59,7 +59,7 @@ if ($p === 'letra-foto') {
 // logo do cliente da 8ON (na Redentor, a logo de sempre)
 if ($p === 'logo-cliente') {
     $f = cliente_atual() ? cliente_logo() : '';
-    if (!preg_match('#^data:(image/(?:jpeg|png|webp|svg+xml));base64,(.+)$#s', $f, $m)) { header('Location: /logo-redentor.png', true, 302); exit; }
+    if (!preg_match('#^data:(image/(?:jpeg|png|webp|svg\+xml));base64,(.+)$#s', $f, $m)) { header('Location: /logo-redentor.png', true, 302); exit; }
     header('Content-Type: ' . $m[1]);
     header('Cache-Control: public, max-age=300');
     header('X-Content-Type-Options: nosniff');
