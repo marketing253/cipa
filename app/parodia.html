@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paródias da CIPA</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Inscreva a paródia da sua equipe no concurso da CIPA da Auto Viação Redentor.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CIPA 2026 · Auto Viação Redentor">
+<meta property="og:title" content="Concurso de Paródias da CIPA">
+<meta property="og:description" content="Inscreva a paródia da sua equipe pelo celular: nome da equipe, música e letra.">
+<meta property="og:image" content="https://cipa.redentorhub.com.br/og-cipa.jpg?v=1">
+<meta name="theme-color" content="#16203a">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Mesma estrutura da urna, mas em roxo/magenta para não confundir com a eleição (azul); aqui a letra é a estrela: fonte grande e legível nos cartões dos jurados. */
+:root{
+  --bg:#eef2fb; --surface:#ffffff; --surface-2:#f5f7fd; --ink:#16203a; --muted:#5a6380; --line:#e0e5f2; --line-2:#cdd4e6;
+  --accent:#3e4095; --accent-strong:#2f3180; --accent-ink:#ffffff; --accent-soft:#e6e8f7;
+  --amber:#d29500; --amber-soft:#fbf0d4; --amber-ink:#5c4100;
+  --warn:#8a5a00; --warn-soft:#fff3d6; --bad:#b42318; --bad-soft:#fde8e5; --ok:#0a7a40; --ok-soft:#e0f3e8;
+  --f-display:"Outfit","Segoe UI",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:16px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(22,32,58,.05),0 8px 24px -8px rgba(22,32,58,.16);
+}
+:root[data-theme="dark"]{
+  --bg:#0d1324; --surface:#151d33; --surface-2:#1a2340; --ink:#e8ecf8; --muted:#9aa3bd; --line:#26304d; --line-2:#333e60;
+  --accent:#8f93ea; --accent-strong:#a9acf0; --accent-ink:#0d1324; --accent-soft:#232a55;
+  --amber:#e7b240; --amber-soft:#3a2e10; --amber-ink:#ffe2a0;
+  --warn:#ffc760; --warn-soft:#3a2c10; --bad:#ff8b7c; --bad-soft:#3b1a17; --ok:#62d69a; --ok-soft:#143424;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px -8px rgba(0,0,0,.45); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-body);font-size:15.5px;line-height:1.5;padding:0 16px 48px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;margin:0;letter-spacing:-.01em;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto}
+html.painel .wrap{max-width:1320px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.menu{position:sticky;top:16px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow)}
+.menu .mh{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 10px 4px}
+.menu button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;border-radius:12px;padding:10px 12px;color:var(--ink);cursor:pointer}
+.menu button .i{font-size:1.25rem;width:28px;text-align:center;flex:none}
+.menu button b{display:block;font-size:.95rem} .menu button small{display:block;color:var(--muted);font-size:.74rem;line-height:1.25}
+.menu button:hover{background:var(--surface-2)}
+.menu button[aria-current="page"]{background:linear-gradient(135deg,#16203a,#3e4095);color:#fff;box-shadow:0 8px 20px -10px rgba(22,32,58,.7)}
+.menu button[aria-current="page"] small{color:#ffd76a}
+.menu .eu{border-top:1px solid var(--line);margin-top:6px;padding:10px 10px 4px;font-size:.8rem;color:var(--muted)}
+.conteudo{min-width:0}
+.eleicao{width:100%;height:calc(100vh - 150px);min-height:640px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+@media (max-width:860px){.shell{grid-template-columns:1fr}.menu{position:static;flex-direction:row;overflow-x:auto;padding:6px}.menu .mh,.menu .eu,.menu button small{display:none}.menu button{flex:none;white-space:nowrap}}
+.acs .tbl td{vertical-align:middle}
+.cbt{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:800;vertical-align:middle}
+.cbt.adm{background:var(--ok-soft);color:var(--ok)} .cbt.dem{background:var(--bad-soft);color:var(--bad)} .cbt.cpf{background:var(--warn-soft);color:var(--warn)}
+.cbl td{vertical-align:middle} .cbl tr.bloq td{opacity:.62} .cbl tr.bloq td:last-child{opacity:1}
+.busca{flex:1 1 240px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit}
+.cbh summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none} .cbh summary::-webkit-details-marker{display:none}
+.cbh[open] summary{margin-bottom:10px}
+.cbpassos{margin:0;padding-left:20px;display:grid;gap:6px}
+.graf .lin[data-g]{cursor:pointer;border-radius:8px} .graf .lin[data-g]:hover{background:var(--surface-2)}
+.graf .lin .seta{display:inline-block;width:1em;color:var(--muted)}
+.graf .subg{margin:2px 0 8px 18px;padding-left:10px;border-left:2px solid var(--line)}
+.graf .lin.s .nm{font-weight:500;font-size:.88em} .graf .lin.s .trilho i{opacity:.55}
+.est-print tr.sub td{font-size:.9em;color:#555}
+textarea#cbtx{font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+.nivel{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.74rem;font-weight:800}
+.nivel.comissao{background:#3e4095;color:#fff} .nivel.jurado{background:#ffd76a;color:#16203a}
+.narrow{max-width:640px;margin:0 auto}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.lbl{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+.band{margin:0 -16px 22px;color:#fff;padding:18px 16px;border-bottom:4px solid #d29500;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23d29500' fill-opacity='.08'/%3E%3C/svg%3E"),
+  linear-gradient(120deg,#16203a 0%,#1e2b4f 55%,#3e4095 100%)}
+.bandin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{flex:none;height:56px;padding:5px 10px;border-radius:14px;background:#fff;display:grid;place-items:center}
+.mark img{height:46px;width:auto;display:block}
+.band h1{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:700;color:#fff}
+.band .sub{font-size:.9rem;color:rgba(255,255,255,.82)}
+.quem{display:inline-flex;align-items:center;gap:10px;font-size:.88rem}
+.quem .btn{min-height:36px;padding:6px 12px;color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:22px}
+.stack>*+*{margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:10px 18px;font-weight:600;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-strong)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 40%,transparent);color:var(--warn)}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:var(--bad-soft)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.lg{min-height:54px;font-size:1.05rem;width:100%}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:.86rem}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span{font-weight:600;font-size:.92rem}
+.field small{color:var(--muted);font-size:.8rem}
+.field input,.field select,.field textarea{border:1.5px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:10px 14px;min-height:46px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.field textarea{min-height:100px;resize:vertical;line-height:1.55}
+.field textarea.letra{min-height:340px;font-size:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.end{justify-content:flex-end}
+.note{border-radius:var(--r-sm);padding:12px 14px;font-size:.93rem}
+.note.warn{background:var(--warn-soft);color:var(--warn)}
+.note.bad{background:var(--bad-soft);color:var(--bad)}
+.note.ok{background:var(--ok-soft);color:var(--ok)}
+.note.info{background:var(--accent-soft);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.pendente{background:var(--amber-soft);color:var(--amber-ink)}
+.pill.aprovada{background:var(--ok-soft);color:var(--ok)}
+.pill.recusada{background:var(--bad-soft);color:var(--bad)}
+.hero{text-align:center;padding:8px 0 4px}
+.hero .ico{font-size:2.6rem;line-height:1}
+.hero h2{font-size:1.5rem;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;z-index:90;max-width:calc(100% - 32px)}
+.loading{padding:70px 0;text-align:center;color:var(--muted)}
+.cont{font-size:.8rem;color:var(--muted);text-align:right}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.88rem}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tabs .n{opacity:.7;margin-left:4px}
+
+.lista{display:grid;gap:10px}
+.item{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 16px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow)}
+.item:hover{border-color:var(--accent)}
+.item h3{font-size:1.08rem}
+.item .meta{font-size:.85rem;color:var(--muted)}
+.item .lado{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.letra-txt{white-space:pre-wrap;font-size:1.05rem;line-height:1.7;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:18px;max-height:60vh;overflow:auto}
+.notas{display:grid;gap:10px}
+.nota{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.nq{display:inline-flex;align-items:center;gap:4px} .nq b{font-size:1.4rem;line-height:1} .nq select{width:72px}
+.nq select[data-d]{width:62px} .nq select:disabled{opacity:.45}
+.nota select{text-align:center;font-weight:700;font-size:1.05rem;border:1.5px solid var(--line-2);border-radius:12px;min-height:46px;padding:0 10px;background:var(--surface)}
+.passo{font-size:.8rem;color:var(--muted);font-weight:600}
+.big input{font-size:1.5rem;font-weight:700;text-align:center;letter-spacing:.08em;min-height:60px}
+.link{background:none;border:0;color:var(--accent);font-weight:600;padding:6px 0}
+.ao-vivo{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ok);font-weight:700}
+.ao-vivo::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulsa 1.6s infinite}
+@keyframes pulsa{50%{opacity:.25}}
+.qrbox{display:grid;place-items:center;background:#fff;border-radius:var(--r);padding:18px;margin:0 auto;width:min(100%,320px)}
+.qrbox img,.qrbox canvas{width:100%!important;height:auto!important;display:block}
+.camera{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;max-height:60vh;margin:0 auto;width:100%}
+.camera video{width:100%;height:100%;object-fit:cover;display:block}
+.camera .mira{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.leitura{border-radius:var(--r);padding:16px 18px;font-size:1.05rem}
+.leitura b{font-size:1.25rem;display:block}
+.leitura.ok{background:var(--ok-soft);color:var(--ok)} .leitura.ja{background:var(--amber-soft);color:var(--amber-ink)} .leitura.bad{background:var(--bad-soft);color:var(--bad)}
+.contador{font-family:var(--f-display);font-size:2.6rem;font-weight:800;line-height:1;color:var(--accent)}
+.ganhador{text-align:center;padding:26px 16px;border-radius:var(--r);background:linear-gradient(120deg,#16203a,#3e4095);color:#fff}
+.telao{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:4vh 4vw;text-align:center;color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23d29500' fill-opacity='.10'/%3E%3C/svg%3E"),linear-gradient(135deg,#16203a 0%,#1e2b4f 50%,#3e4095 100%);border-bottom:1.2vh solid #d29500}
+.telao .t-top{font-family:var(--f-display);font-size:clamp(1.2rem,3vw,2.2rem);font-weight:700;opacity:.9;letter-spacing:.04em;text-transform:uppercase}
+.telao .t-brinde{font-size:clamp(1.4rem,4vw,3rem);font-weight:700;color:#ffd76a}
+.telao .t-nome{font-family:var(--f-display);font-size:clamp(2.6rem,9vw,8rem);font-weight:800;line-height:1.02;text-wrap:balance;max-width:95vw}
+.telao .t-escala{font-family:var(--f-display);font-size:clamp(1.8rem,5.5vw,4.6rem);font-weight:700;color:#ffd76a;line-height:1.05}
+.telao .t-info{font-size:clamp(1rem,2.4vw,1.8rem);opacity:.85}
+.telao .t-cont{font-family:var(--f-display);font-size:clamp(10rem,42vh,30rem);font-weight:800;line-height:1;color:#ffd76a;text-shadow:0 0 6vh rgba(255,215,106,.55);animation:tcont 1s ease-out both}
+.telao .t-anel{width:min(46vh,70vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1.4vh solid rgba(255,215,106,.25);position:relative}
+.telao .t-anel::after{content:"";position:absolute;inset:-1.4vh;border-radius:50%;border:1.4vh solid transparent;border-top-color:#d29500;animation:tgira 1s linear infinite}
+@keyframes tcont{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{transform:scale(.92);opacity:1}100%{transform:scale(.6);opacity:0}}
+@keyframes tgira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.telao .t-cont,.telao .t-anel::after{animation:none}}
+.telao .t-rodando{font-family:var(--f-display);font-size:clamp(2.2rem,7vw,6rem);font-weight:800;opacity:.75;min-height:1.2em}
+.telao input{font:inherit;font-size:clamp(1.1rem,2.4vw,1.6rem);text-align:center;border:0;border-radius:14px;padding:12px 18px;width:min(560px,90vw);color:#16203a}
+.telao .t-btn{font:inherit;font-family:var(--f-display);font-weight:800;font-size:clamp(1.4rem,3.5vw,2.6rem);padding:.45em 1.6em;border-radius:999px;border:0;background:#ffd76a;color:#16203a;cursor:pointer}
+.telao .t-btn:disabled{opacity:.6}
+.telao .t-acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.telao .t-sec{font:inherit;font-weight:700;padding:10px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.telao .t-fechar{position:absolute;top:14px;right:14px}
+.telao.ganhou .t-nome{animation:surge .6s ease-out}
+.telao.qr{flex-direction:row;flex-wrap:nowrap;gap:4vw;padding:4vh 3vw;overflow:hidden}
+.telao.qr>.t-col,.telao.qr>.t-qr{position:relative;z-index:2}
+.telao.qr.nomes .t-col{max-width:36vw;gap:1.8vh} .telao.qr.nomes .t-qr{width:min(66vh,36vw)}
+.telao.qr.nomes .t-top{font-size:min(2.2vw,4vh)} .telao.qr.nomes .t-col .t-nome{font-size:min(3.8vw,7vh)!important}
+.telao.qr.nomes .t-brinde{font-size:min(2.6vw,4.6vh)} .telao.qr.nomes .t-passos{font-size:min(1.7vw,3.2vh)}
+.telao.qr.nomes .t-logo img{height:min(9vh,6vw)} .telao.qr.nomes .t-conta{font-size:min(5vw,9vh)}
+.telao.qr .t-fechar{z-index:5}
+.telao .sobe{flex:none;align-self:stretch;width:19vw;margin:-4vh 0;position:relative;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 80%,transparent)}
+.telao .sobe-tit{position:absolute;top:9vh;right:3vw;width:19vw;text-align:center;z-index:3;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(.8rem,1.3vw,1.2rem);color:#ffd76a}
+@media (max-aspect-ratio:1/1){.telao .sobe,.telao .sobe-tit{display:none}}
+.telao .sobe span{position:absolute;bottom:-12vh;left:0;right:0;margin:0 auto;width:max-content;max-width:18vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:clamp(.9rem,1.7vw,1.6rem);
+  padding:.6vh 1.4vw;border-radius:999px;color:#fff;background:rgba(255,255,255,.08);border:2px solid rgba(255,215,106,.35);opacity:0;animation:nomeSobe linear forwards}
+.telao .sobe span.novo{font-size:clamp(1.1rem,2.3vw,2.2rem);color:#16203a;background:#ffd76a;border-color:#fff;box-shadow:0 0 4vh rgba(255,215,106,.7)}
+@keyframes nomeSobe{0%{transform:translateY(0) scale(.9);opacity:0}10%{opacity:.85}85%{opacity:.85}100%{transform:translateY(-125vh) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.telao .sobe{display:none}}
+.telao .t-col{display:flex;flex-direction:column;gap:2.4vh;align-items:center;max-width:44vw}
+.telao .t-qr{background:#fff;border-radius:3vh;padding:2.4vh;width:min(72vh,44vw);flex:none;aspect-ratio:1}
+.telao .t-qr img,.telao .t-qr canvas{width:100%!important;height:auto!important;display:block}
+.telao .t-passos{text-align:left;font-size:clamp(1.1rem,2.4vw,2rem);line-height:1.5;margin:0;padding-left:1.2em}
+.telao .t-conta{font-family:var(--f-display);font-size:clamp(2.4rem,7vw,6rem);font-weight:800;color:#ffd76a;line-height:1}
+@media (max-aspect-ratio:1/1){.telao.qr{flex-direction:column}.telao .t-col{max-width:92vw}.telao .t-qr{width:min(80vw,46vh)}}
+/* check-in com as cores da Redentor (azul e dourado), logo em destaque e efeitos */
+html.redentor{--bg:#eef2fb;--surface-2:#f5f7fd;--ink:#16203a;--muted:#5a6380;--line:#e0e5f2;--line-2:#cdd4e6;
+  --accent:#3e4095;--accent-strong:#2f3180;--accent-soft:#e6e8f7;--gold:#d29500}
+html.redentor body{background:radial-gradient(1200px 500px at 50% -10%,#dfe5fb 0%,var(--bg) 60%)}
+html.redentor .band{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23d29500' fill-opacity='.10'/%3E%3C/svg%3E"),linear-gradient(120deg,#16203a 0%,#1e2b4f 55%,#3e4095 100%)}
+html.redentor .btn.primary{background:linear-gradient(135deg,#3e4095,#2f3180);border-color:#2f3180;box-shadow:0 6px 18px -6px rgba(62,64,149,.55)}
+html.redentor .card{border-top:4px solid var(--gold)}
+.ci-logo{display:grid;place-items:center;margin:-4px auto 4px}
+.ci-logo span{display:grid;place-items:center;background:#fff;border-radius:20px;padding:10px 18px;box-shadow:0 10px 28px -12px rgba(22,32,58,.35);position:relative;overflow:hidden}
+.ci-logo img{height:64px;width:auto;display:block}
+.ci-logo span::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-120%);animation:brilho 3.2s ease-in-out 1s infinite}
+@keyframes brilho{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+.ci-ev{text-align:center} .ci-ev .lbl{color:var(--gold)} .ci-ev h2{font-size:1.55rem}
+.entra{animation:entra .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes entra{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.ok-anim{width:96px;height:96px;margin:0 auto;display:block}
+.ok-anim circle{stroke:#0a7a40;stroke-width:6;fill:#e0f3e8;stroke-dasharray:290;stroke-dashoffset:290;animation:traco .6s ease-out forwards}
+.ok-anim path{stroke:#0a7a40;stroke-width:8;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:traco .4s .5s ease-out forwards}
+@keyframes traco{to{stroke-dashoffset:0}}
+.ci-nome{font-family:var(--f-display);font-size:1.5rem;font-weight:800;color:var(--accent);margin:8px 0 0}
+.ci-sorte{margin-top:16px;border-radius:var(--r-sm);padding:14px;background:linear-gradient(135deg,#16203a,#3e4095);color:#fff;font-weight:600}
+.ci-sorte b{color:#ffd76a}
+#confete{position:fixed;inset:0;pointer-events:none;z-index:95}
+@media (prefers-reduced-motion:reduce){.entra,.ok-anim circle,.ok-anim path,.ci-logo span::after{animation:none!important;stroke-dashoffset:0}}
+.telao.qr{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23d29500' fill-opacity='.12'/%3E%3C/svg%3E"),linear-gradient(135deg,#16203a 0%,#1e2b4f 50%,#3e4095 100%);border-bottom:1.2vh solid #d29500}
+.telao .t-logo{background:#fff;border-radius:2vh;padding:1.4vh 2.4vh;display:inline-grid}
+.telao .t-logo img{height:clamp(48px,9vh,110px);width:auto;display:block}
+.telao.qr .t-qr{box-shadow:0 0 0 1.2vh #d29500,0 3vh 8vh -2vh rgba(0,0,0,.5);animation:pulsaqr 2.6s ease-in-out infinite}
+@keyframes pulsaqr{50%{box-shadow:0 0 0 1.8vh #ffd76a,0 3vh 8vh -2vh rgba(0,0,0,.5)}}
+@media (prefers-reduced-motion:reduce){.telao.qr .t-qr{animation:none}}
+/* painel da presença (comissão) */
+.evbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.evbar button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line-2);background:var(--surface);border-radius:14px;padding:9px 14px;font-weight:700;text-align:left;max-width:240px}
+.evbar button small{font-weight:600;color:var(--muted);font-size:.76rem}
+.evbar button[aria-pressed="true"]{background:linear-gradient(135deg,#16203a,#3e4095);color:#fff;border-color:transparent;box-shadow:0 8px 20px -10px rgba(22,32,58,.7)}
+.evbar button[aria-pressed="true"] small{color:#ffd76a}
+.evbar .extra{border-style:dashed;color:var(--accent);background:var(--accent-soft)}
+.evbar .extra small{color:var(--accent)}
+.evbar .extra.alerta{border-style:solid;border-color:var(--warn);background:var(--warn-soft);color:var(--warn)} .evbar .extra.alerta small{color:var(--warn)}
+#pend.destaca{animation:destaca 1.6s ease-out}
+@keyframes destaca{0%,40%{box-shadow:0 0 0 4px var(--warn)}100%{box-shadow:var(--shadow)}}
+.arq{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px dashed var(--line-2);border-radius:var(--r);padding:16px;background:var(--surface-2)}
+.arq b{display:block} .arq .small{margin-top:2px}
+/* estatística por setor: uma série só (barra azul da marca), rótulo do setor à esquerda e o número escrito ao lado */
+.est-filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.est-filtros .field{flex:1 1 220px;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:#3e4095;color:#fff}
+.graf{display:grid;gap:6px}
+.graf .lin{display:grid;grid-template-columns:minmax(110px,30%) 1fr auto;gap:12px;align-items:center;padding:4px 6px;border-radius:8px}
+.graf .lin:hover{background:var(--surface-2)}
+.graf .nm{font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.graf .trilho{height:20px;border-radius:4px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}
+.graf .trilho i{display:block;height:100%;width:0;border-radius:0 4px 4px 0;background:#3e4095;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.graf .lin.zero .nm{color:var(--muted);font-weight:600}
+.graf .vl{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap;text-align:right;min-width:120px}
+.graf .vl b{font-size:1rem}
+.graf .eixo{display:grid;grid-template-columns:minmax(110px,30%) 1fr auto;gap:12px;font-size:.75rem;color:var(--muted);padding:0 6px}
+.graf .eixo span:nth-child(2){display:flex;justify-content:space-between}
+.graf .eixo span:last-child{min-width:120px}
+@media (max-width:560px){.graf .lin,.graf .eixo{grid-template-columns:1fr auto}.graf .lin .trilho{grid-column:1/-1;grid-row:2}.graf .eixo span:nth-child(2){display:none}}
+.est-print{font-family:var(--f-body);color:#16203a}
+.est-print h1{font-family:var(--f-display);color:#3e4095;font-size:20pt;margin:0}
+.est-print table{width:100%;border-collapse:collapse;margin-top:6mm;font-size:10.5pt}
+.est-print th,.est-print td{border-bottom:.3mm solid #d8dcea;padding:2mm;text-align:left}
+.est-print td.n{text-align:right;font-variant-numeric:tabular-nums}
+.est-print .b{display:block;height:4mm;background:#3e4095;border-radius:0 1mm 1mm 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.evbar .novo{border-style:dashed;color:var(--accent);justify-content:center}
+.evhero{position:relative;overflow:hidden;border-radius:var(--r);padding:22px;color:#fff;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23d29500' fill-opacity='.12'/%3E%3C/svg%3E"),linear-gradient(120deg,#16203a 0%,#1e2b4f 55%,#3e4095 100%);border-bottom:4px solid #d29500;box-shadow:var(--shadow)}
+.evhero h2{font-size:clamp(1.4rem,3.4vw,2rem);color:#fff}
+.evhero .lbl{color:#ffd76a}
+.st{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:.8rem;font-weight:700;background:rgba(255,255,255,.14)}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa3bd}
+.st.on{background:rgba(98,214,154,.18);color:#9ff0c4} .st.on::before{background:#62d69a;animation:pulsa 1.6s infinite}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--f-display);font-size:clamp(1.8rem,5vw,2.8rem);line-height:1;color:#ffd76a}
+.kpi span{font-size:.8rem;opacity:.85}
+.kpi.sobe b{animation:sobe .6s ease-out}
+@keyframes sobe{40%{transform:scale(1.18)}}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:760px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.act:hover{transform:translateY(-2px);border-color:var(--accent)}
+.act .i{font-size:1.6rem;line-height:1}
+.act b{font-family:var(--f-display);font-size:1.05rem}
+.act small{color:var(--muted);font-size:.8rem}
+.act.prim{background:linear-gradient(135deg,#3e4095,#2f3180);color:#fff;border-color:transparent} .act.prim small{color:#cdd2ff}
+.act.ouro{background:linear-gradient(135deg,#ffd76a,#d29500);color:#16203a;border-color:transparent} .act.ouro small{color:#5c4100}
+.act.fecha{border-color:color-mix(in srgb,var(--bad) 35%,transparent)} .act.fecha b{color:var(--bad)}
+.cols{display:grid;gap:14px}
+@media (min-width:860px){.cols{grid-template-columns:1.35fr 1fr;align-items:start}}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cab h3{display:flex;align-items:center;gap:8px}
+.cab .n{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:.85rem}
+.busca{border:1.5px solid var(--line-2);border-radius:12px;min-height:44px;padding:0 14px;width:100%;background:var(--surface)}
+.pres{max-height:520px;overflow:auto;border-top:1px solid var(--line)}
+.pres tr.novo td{animation:realce 2.4s ease-out}
+@keyframes realce{from{background:#fff3c4}to{background:transparent}}
+.gan{display:grid;gap:8px}
+.gan .g{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.gan .pos{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffd76a;color:#16203a;font-weight:800;font-size:.95rem}
+.gan .g div{min-width:0;flex:1}
+.gan .g.pendente{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft)}
+.gan .g .bts{flex:none;min-width:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sit{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:800;vertical-align:1px;margin-left:4px}
+.sit.entregue{background:var(--ok-soft);color:var(--ok)} .sit.pendente{background:var(--warn-soft);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+.sit.sorteado{background:#ffd76a;color:#16203a}
+.vazio{padding:18px;text-align:center;color:var(--muted);border:1.5px dashed var(--line-2);border-radius:12px}
+html.redentor .telao:not(.qr){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23d29500' fill-opacity='.12'/%3E%3C/svg%3E"),linear-gradient(135deg,#16203a 0%,#1e2b4f 50%,#3e4095 100%);border-bottom:1.2vh solid #d29500}
+.links{display:grid;gap:12px}
+/* cabeçalho de seção: título + situação, e números em cartões claros */
+.phead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.phead .pt{display:flex;gap:14px;align-items:center;min-width:0}
+.phead .pic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;background:linear-gradient(135deg,#16203a,#3e4095);box-shadow:0 8px 18px -10px rgba(22,32,58,.8)}
+.phead h2{margin:2px 0 0;font-size:clamp(1.3rem,3vw,1.75rem);line-height:1.15}
+.phead .tema{color:var(--muted);font-size:.88rem;margin-top:2px}
+.phead .st{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)} .phead .st::before{background:var(--muted)}
+.phead .st.on{background:var(--ok-soft);color:var(--ok);border-color:transparent} .phead .st.on::before{background:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:760px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stat{position:relative;overflow:hidden;display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#3e4095)}
+.stat .si{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.15rem;background:color-mix(in srgb,var(--c,#3e4095) 13%,transparent)}
+.stat b{display:block;font-family:var(--f-display);font-size:1.7rem;line-height:1;color:var(--ink)} .stat b small{font-size:.55em;color:var(--muted);font-weight:700}
+.stat span.l{display:block;font-size:.8rem;color:var(--muted);margin-top:3px}
+.stat .pb{height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden} .stat .pb i{display:block;height:100%;background:var(--c,#3e4095)}
+.stat.alerta{--c:#d29500} .stat.alerta b{color:#a87400}
+.stat.sobe b{animation:sobe .6s ease-out}
+.novoev{display:flex;gap:16px;align-items:center;text-align:left;width:100%;padding:20px 22px;border-radius:var(--r);border:2px dashed #3e4095;background:linear-gradient(135deg,rgba(62,64,149,.06),rgba(210,149,0,.08));color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.novoev:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.novoev .i{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:1.9rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#16203a,#3e4095)}
+.novoev b{display:block;font-family:var(--f-display);font-size:1.25rem} .novoev small{display:block;color:var(--muted);margin-top:2px}
+.evcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.evcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s}
+.evcard:hover{transform:translateY(-2px);border-color:#3e4095}
+.evcard b{font-family:var(--f-display);font-size:1.1rem} .evcard small{color:var(--muted)}
+.evcard .st{background:var(--surface-2);color:var(--muted);font-size:.72rem} .evcard .st::before{background:var(--muted)}
+.evcard .st.on{background:var(--ok-soft);color:var(--ok)} .evcard .st.on::before{background:var(--ok)}
+.evcard .nums{display:flex;gap:14px;font-size:.85rem;color:var(--muted);margin-top:4px} .evcard .nums b{font-size:1rem;color:var(--ink)}
+.act[disabled]{opacity:.5;cursor:default}
+.phead .st.arq{background:var(--surface-2);color:var(--muted)} .phead .st.arq::before{display:none}
+/* abas da seção: sublinhado (os filtros continuam em pílulas) */
+.subnav{display:flex;gap:2px;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px 0;box-shadow:var(--shadow);margin:0;scrollbar-width:thin}
+.subnav button{flex:none;border:0;background:none;padding:12px 14px 11px;font-weight:700;font-size:.92rem;color:var(--muted);border-bottom:3px solid transparent;border-radius:0;white-space:nowrap;cursor:pointer}
+.subnav button:hover{color:var(--ink)}
+.subnav button[aria-pressed="true"]{color:#3e4095;border-bottom-color:#d29500}
+.subnav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--surface-2);font-size:.75rem;color:var(--muted)}
+.subnav button[aria-pressed="true"] .n{background:#3e4095;color:#fff}
+.vazio.grande{padding:34px 18px} .vazio.grande .vi{font-size:2.2rem;display:block;margin-bottom:6px} .vazio.grande b{display:block;color:var(--ink);font-size:1.05rem}
+/* menu do painel: ícone em selo */
+.menu button .i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--surface-2);font-size:1.1rem}
+.menu button[aria-current="page"] .i{background:rgba(255,255,255,.14)}
+@media (min-width:720px){.links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lk{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+.lk .top{display:flex;gap:12px;align-items:center}
+.lk .mini{flex:none;width:84px;height:84px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px}
+.lk .mini img,.lk .mini canvas{width:100%!important;height:auto!important;display:block}
+.lk .ic{flex:none;width:84px;height:84px;border-radius:10px;display:grid;place-items:center;font-size:2.2rem;background:var(--accent-soft)}
+.lk b{font-family:var(--f-display);font-size:1.05rem}
+.lk .url{font-size:.78rem;color:var(--muted);word-break:break-all}
+.lk .row{gap:6px}
+.evhero .kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:640px){.evhero .kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.apv{display:grid;gap:12px}
+.ap{border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);padding:16px}
+.ap.aprovada{border-left-color:var(--ok)} .ap.recusada{border-left-color:var(--bad);opacity:.85}
+.ap .cab h3{font-size:1.15rem}
+.ap .meta{font-size:.86rem;color:var(--muted);margin-top:2px}
+.ap details{margin-top:10px} .ap summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:.9rem}
+.ap .letra-txt{margin-top:10px;max-height:46vh}
+.ap .decide{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ap .decide .btn{flex:1 1 140px;min-height:48px;font-size:1rem}
+.ap .mais{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.ap .mais .exc{color:var(--bad,#c0262d)}
+/* telão da apuração (TV): revelação do último ao primeiro + pódio + classificação geral */
+.tv{position:fixed;inset:0;z-index:80;overflow:hidden;color:#fff;font-family:var(--f-body);cursor:pointer;user-select:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M19 14h6v5h5v6h-5v5h-6v-5h-5v-6h5z' fill='%23d29500' fill-opacity='.10'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 0%,#2a3a78 0%,#16203a 55%,#0b1226 100%)}
+.tv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.2vh;background:linear-gradient(90deg,#d29500,#ffd76a,#d29500)}
+.tv .tv-top{position:absolute;top:2.4vh;left:3vw;right:3vw;display:flex;align-items:center;justify-content:space-between;gap:2vw;z-index:3}
+.tv .tv-top .lg{background:#fff;border-radius:1.6vh;padding:1vh 1.8vh;display:inline-grid}
+.tv .tv-top .lg img{height:clamp(36px,6.5vh,80px);width:auto;display:block}
+.tv .tv-top .tt{font-family:var(--f-display);font-weight:800;font-size:clamp(1rem,2.6vw,2.2rem);letter-spacing:.04em;text-transform:uppercase;color:#ffd76a;text-align:right}
+.tv .tv-dica{position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:clamp(.8rem,1.4vw,1.1rem);opacity:.55;z-index:3}
+.tv .tv-sair{position:absolute;bottom:2.6vh;right:2vw;z-index:5;opacity:0;transition:opacity .2s}
+.tv:hover .tv-sair,.tv .tv-sair:focus{opacity:1}
+.tv .palco{position:absolute;inset:14vh 4vw 9vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2}
+/* abertura */
+.tv .abre h1{font-family:var(--f-display);font-size:clamp(2.4rem,8vw,7rem);font-weight:800;line-height:1;animation:zoomEntra 1s cubic-bezier(.2,.9,.2,1) both}
+.tv .abre p{font-size:clamp(1.1rem,2.6vw,2.2rem);color:#ffd76a;margin-top:3vh;animation:sobeEntra .8s .5s both}
+/* lista dos que já saíram (do último para o 4º) */
+.tv .mural{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vh 1.4vw;max-width:92vw}
+.tv .mural span{font-family:var(--f-display);font-weight:800;font-size:clamp(1.1rem,2.6vw,2.4rem);padding:1.2vh 2vw;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid rgba(255,215,106,.6);color:#fff;animation:surge .6s ease-out both}
+.tv .fila{width:min(1100px,92vw);display:flex;flex-direction:column;gap:1.4vh}
+.tv .lin{display:flex;align-items:center;gap:2vw;padding:1.6vh 2.4vw;border-radius:1.6vh;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);text-align:left}
+.tv .lin.nova{animation:entraLado .8s cubic-bezier(.2,.9,.2,1) both;background:rgba(255,215,106,.16);border-color:#ffd76a}
+.tv .lin .ps{flex:none;width:clamp(48px,7vw,96px);font-family:var(--f-display);font-weight:800;font-size:clamp(1.6rem,3.8vw,3.4rem);color:#ffd76a}
+.tv .lin .nm{flex:1;min-width:0}
+.tv .lin .nm b{display:block;font-family:var(--f-display);font-size:clamp(1.3rem,3vw,2.6rem);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv .lin .nm span{font-size:clamp(.85rem,1.6vw,1.3rem);opacity:.75}
+.tv .lin .pt{flex:none;font-family:var(--f-display);font-weight:800;font-size:clamp(1.4rem,3.2vw,2.8rem)}
+/* pódio: revelação de cada um dos 3 primeiros */
+.tv .raios{position:absolute;inset:-50%;z-index:1;opacity:0;transition:opacity 1s;
+  background:repeating-conic-gradient(from 0deg,rgba(255,215,106,.10) 0deg 8deg,transparent 8deg 20deg);animation:gira 40s linear infinite}
+.tv.ouro .raios{opacity:1}
+.tv .lugar{font-family:var(--f-display);font-weight:800;line-height:.9;font-size:clamp(5rem,22vh,16rem);
+  background:linear-gradient(180deg,#fff3c4,#ffd76a 45%,#d29500);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1vh 3vh rgba(0,0,0,.45));animation:baque 1.1s cubic-bezier(.2,.9,.2,1) both}
+.tv .lugar.prata{background-image:linear-gradient(180deg,#ffffff,#d9dee8 45%,#9aa3bd)}
+.tv .lugar.bronze{background-image:linear-gradient(180deg,#ffe0c2,#e0a06a 45%,#a8642c)}
+.tv .lugar small{display:block;font-size:.28em;letter-spacing:.2em;margin-top:.6vh}
+.tv .equipe{font-family:var(--f-display);font-weight:800;font-size:clamp(2.2rem,7.5vw,6.8rem);line-height:1.02;margin-top:2vh;max-width:92vw;text-wrap:balance}
+.tv .equipe .l{display:inline-block;opacity:0;transform:translateY(.6em) rotate(6deg);animation:letra .5s cubic-bezier(.2,.9,.2,1) forwards}
+.tv .musica{font-size:clamp(1.1rem,2.6vw,2.2rem);color:#ffd76a;margin-top:1.6vh;opacity:0;animation:sobeEntra .7s forwards}
+.tv .integ{display:flex;flex-wrap:wrap;gap:1vh 1vw;justify-content:center;margin-top:2.6vh;max-width:86vw}
+.tv .integ span{padding:.8vh 1.6vw;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);font-size:clamp(.9rem,1.8vw,1.5rem);opacity:0;animation:pipoca .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.tv .nota{margin-top:3vh;font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,6vw,5rem);color:#fff;opacity:0;animation:sobeEntra .6s forwards}
+.tv .nota small{font-size:.38em;opacity:.7;font-weight:600;margin-left:.4em}
+.tv .suspense{font-family:var(--f-display);font-weight:800;font-size:clamp(1.6rem,4.5vw,4rem);color:#ffd76a;animation:pisca 1s ease-in-out infinite}
+/* pódio final */
+.tv .podio{display:flex;align-items:flex-end;justify-content:center;gap:2vw;width:min(1200px,94vw)}
+.tv .deg{flex:1;display:flex;flex-direction:column;align-items:center;gap:1.4vh;opacity:0;animation:sobeEntra .9s cubic-bezier(.2,.9,.2,1) forwards}
+.tv .deg .eq{font-family:var(--f-display);font-weight:800;font-size:clamp(1.1rem,2.6vw,2.4rem);line-height:1.1;text-wrap:balance}
+.tv .deg .pt{opacity:.8;font-size:clamp(.9rem,1.8vw,1.5rem)}
+.tv .deg .bloco{width:100%;border-radius:1.6vh 1.6vh 0 0;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:clamp(2.4rem,7vw,6rem);color:#16203a;transform-origin:bottom;animation:cresce 1s cubic-bezier(.2,.9,.2,1) both}
+.tv .deg.p1 .bloco{height:38vh;background:linear-gradient(180deg,#ffd76a,#d29500)}
+.tv .deg.p2 .bloco{height:27vh;background:linear-gradient(180deg,#ffffff,#9aa3bd)}
+.tv .deg.p3 .bloco{height:19vh;background:linear-gradient(180deg,#ffe0c2,#a8642c)}
+/* classificação geral */
+.tv .geral{width:min(1200px,94vw);display:grid;gap:1.1vh;max-height:74vh;overflow:hidden}
+.tv .gl{display:grid;grid-template-columns:clamp(44px,6vw,90px) minmax(0,1.2fr) minmax(0,1fr) clamp(70px,9vw,130px);align-items:center;gap:1.6vw;padding:1.2vh 1.8vw;border-radius:1.4vh;background:rgba(255,255,255,.07);opacity:0;animation:entraLado .7s cubic-bezier(.2,.9,.2,1) forwards;text-align:left}
+.tv .gl .ps{font-family:var(--f-display);font-weight:800;font-size:clamp(1.3rem,3vw,2.6rem);color:#ffd76a}
+.tv .gl b{font-family:var(--f-display);font-size:clamp(1.1rem,2.4vw,2.1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv .gl .bar{height:clamp(12px,2.2vh,24px);border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.tv .gl .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3e4095,#8f93ea);transition:width 1.4s cubic-bezier(.2,.9,.2,1)}
+.tv .gl.t1 .bar i{background:linear-gradient(90deg,#d29500,#ffd76a)} .tv .gl.t1{background:rgba(255,215,106,.14);border:1px solid rgba(255,215,106,.5)}
+.tv .gl .pt{font-family:var(--f-display);font-weight:800;font-size:clamp(1.2rem,2.8vw,2.4rem);text-align:right}
+@keyframes zoomEntra{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes sobeEntra{from{opacity:0;transform:translateY(3vh)}to{opacity:1;transform:none}}
+@keyframes entraLado{from{opacity:0;transform:translateX(-6vw)}to{opacity:1;transform:none}}
+@keyframes baque{0%{opacity:0;transform:scale(3) rotate(-8deg)}55%{opacity:1;transform:scale(.92)}75%{transform:scale(1.05)}100%{transform:none}}
+@keyframes letra{to{opacity:1;transform:none}}
+@keyframes pipoca{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes pisca{50%{opacity:.35}}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes cresce{from{transform:scaleY(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.tv *{animation-duration:.01s!important;animation-delay:0s!important}}
+.fotosl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.fotosl .f{position:relative;display:block}
+.fotosl img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:var(--surface-2)}
+.fotosl .x{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(22,32,58,.8);color:#fff;font-weight:800;line-height:1}
+.fotosl .n{position:absolute;left:6px;bottom:6px;background:rgba(22,32,58,.75);color:#fff;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px}
+.btn.foto{border-style:dashed;border-color:var(--accent);color:var(--accent);background:var(--accent-soft);width:100%;min-height:52px}
+@keyframes surge{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.telao.ganhou .t-nome{animation:none}}
+.evs{display:grid;gap:8px}
+.ev{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.ev.atual{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ev .nm{font-weight:700} .ev .acoes{display:flex;gap:6px;flex-wrap:wrap}
+.cartaz{text-align:center;font-family:var(--f-display);color:#16203a;border-top:6mm solid #3e4095;border-bottom:4mm solid #d29500;padding:8mm 0}
+.cartaz h1{font-size:30pt;margin:4mm 0 0;color:#3e4095} .cartaz h2{font-size:20pt;margin:4mm 0 0;color:#d29500}
+.cartaz .q{width:115mm;height:115mm;margin:8mm auto 6mm;padding:4mm;border:2mm solid #d29500;border-radius:6mm} .cartaz .q img,.cartaz .q canvas{width:100%!important;height:auto!important}
+.cred{box-sizing:border-box;height:136mm;margin:0 0 6mm;border:.6mm solid #3e4095;border-radius:6mm;overflow:hidden;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:var(--f-body);color:#16203a;background:#fff}
+.cred:nth-child(2n){break-after:page;page-break-after:always}
+.cred .cb{background:linear-gradient(120deg,#16203a,#3e4095);color:#fff;padding:5mm 7mm;display:flex;align-items:center;gap:5mm;border-bottom:2.2mm solid #d29500}
+.cred .cb .lg{background:#fff;border-radius:3mm;padding:2mm 3mm;display:inline-grid} .cred .cb .lg img{height:12mm;display:block}
+.cred .cb .t{flex:1;line-height:1.15} .cred .cb .t small{display:block;font-size:10pt;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.cred .cb .t b{font-family:var(--f-display);font-size:15pt}
+.cred .selo{font-family:var(--f-display);font-weight:800;font-size:22pt;letter-spacing:.14em;color:#16203a;background:#ffd76a;border-radius:3mm;padding:1.5mm 5mm}
+.cred .cc{flex:1;display:grid;grid-template-columns:1fr 62mm;gap:6mm;padding:6mm 7mm;align-items:center}
+.cred .jq small{font-size:10pt;color:#5a6380;text-transform:uppercase;letter-spacing:.08em}
+.cred .jq .n{font-family:var(--f-display);font-weight:800;font-size:24pt;line-height:1.05;color:#3e4095;margin-top:1mm}
+.cred .jq .c{font-size:12pt;margin-top:1mm} .cred .jq .linha{border-bottom:.4mm solid #16203a;height:12mm;margin-top:2mm}
+.cred ol{margin:4mm 0 0;padding-left:5mm;font-size:11pt;line-height:1.5}
+.cred .qr{text-align:center} .cred .qr img{width:62mm;height:62mm;padding:2mm;border:1.2mm solid #d29500;border-radius:4mm;box-sizing:border-box}
+.cred .qr div{font-size:8.5pt;color:#5a6380;margin-top:2mm;word-break:break-all}
+.cred .cr{background:#f4f1e6;padding:3mm 7mm;font-size:9.5pt;color:#5a6380;display:flex;justify-content:space-between;gap:4mm}
+.cartaz ol{text-align:left;display:inline-block;font-family:var(--f-body);font-size:15pt;line-height:1.6;margin:0}
+.ganhador .nm{font-family:var(--f-display);font-size:clamp(1.6rem,5vw,2.6rem);font-weight:800;line-height:1.1;margin-top:6px}
+.barra{height:8px;border-radius:99px;background:var(--line);overflow:hidden;min-width:80px}
+.barra>i{display:block;height:100%;background:var(--ok)}
+.total{font-family:var(--f-display);font-size:1.4rem;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tbl{overflow-x:auto}
+.pos{font-family:var(--f-display);font-weight:800;font-size:1.2rem;width:40px}
+.dlg{position:fixed;inset:0;background:rgba(10,15,30,.6);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:50}
+.dlg>.card{width:100%;max-width:760px}
+.dlgtop{position:sticky;top:-24px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-22px -22px 0;padding:12px 16px 12px 22px;background:var(--surface);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
+.dlg{overscroll-behavior:contain}
+
+@media print{
+  body{background:#fff;padding:0} .band,.noprint,.toast{display:none!important}
+  .print-only{display:block!important}
+  .folha{page-break-after:always;padding:0 8mm}
+  .folha h2{font-size:20pt} .folha pre{white-space:pre-wrap;font-family:inherit;font-size:12.5pt;line-height:1.6}
+  .folha img{display:block;max-width:100%;max-height:250mm;margin:4mm auto;page-break-inside:avoid}
+}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<header class="band noprint">
+  <div class="wrap bandin">
+    <div class="brand">
+      <span class="mark"><img src="logo-redentor.png" alt="Auto Viação Redentor"></span>
+      <div><h1 id="titulo">Concurso de Paródias da CIPA</h1><div class="sub" id="sub">Auto Viação Redentor</div></div>
+    </div>
+    <div class="quem" id="quem" hidden></div>
+  </div>
+</header>
+<main class="wrap noprint" id="app"><div class="loading">Carregando…</div></main>
+<div id="impressao" class="print-only"></div>
+<div id="dlg"></div>
+
+<script>
+(function(){
+"use strict";
+var PAGE = window.__PAGE__ || "parodia";
+var $ = function(s,el){ return (el||document).querySelector(s); };
+var app = $("#app");
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function api(fn){
+  var args=Array.prototype.slice.call(arguments,1);
+  return fetch("api.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fn:fn,args:args}),cache:"no-store"})
+    .then(function(r){ return r.json().catch(function(){ throw new Error("Resposta inválida do servidor (HTTP "+r.status+")."); }); },
+          function(){ throw new Error("Falha de comunicação. Verifique a internet e tente novamente."); })
+    .then(function(x){ if(x && x.erro) throw new Error(x.erro); return x; });
+}
+var tt;
+function toast(m){ var t=$(".toast"); if(!t){ t=document.createElement("div"); t.className="toast"; document.body.appendChild(t); }
+  t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(function(){ t.hidden=true; },3200); }
+function store(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k); if(v===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v); }catch(e){ return null; } }
+function dataBr(iso){ if(!iso) return ""; var d=new Date(iso); if(isNaN(d)) return iso; return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }
+function localBr(v){ if(!v) return ""; var p=v.split("T"); var d=p[0].split("-"); return d[2]+"/"+d[1]+"/"+d[0]+" às "+p[1]; }
+var STATUS={pendente:"Aguardando aprovação",aprovada:"Aprovada",recusada:"Não aprovada"};
+function pill(s){ return '<span class="pill '+esc(s)+'">'+esc(STATUS[s]||s)+'</span>'; }
+function busy(btn,on,txt){ if(!btn) return; if(on){ btn.dataset.t=btn.textContent; btn.textContent=txt||"Aguarde…"; btn.disabled=true; } else { btn.textContent=btn.dataset.t||btn.textContent; btn.disabled=false; } }
+function erroEm(el,msg){ el.innerHTML=msg?'<div class="note bad">'+esc(msg)+'</div>':""; if(msg) el.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+function quem(html){ var q=$("#quem"); q.innerHTML=html||""; q.hidden=!html; }
+
+var INFO=null;
+/* nome de escala primeiro (é como todo mundo conhece); sem escala, vale o nome completo */
+function apelido(nome,escala){ return String(escala||nome||"").trim(); }
+function porEscala(a,b){ return apelido(a.responsavel,a.escala).localeCompare(apelido(b.responsavel,b.escala),"pt-BR",{sensitivity:"base"})||a.equipe.localeCompare(b.equipe,"pt-BR",{sensitivity:"base"}); }
+function pessoaHtml(nome,escala){ return escala&&escala.toLowerCase()!==String(nome).toLowerCase()?'<b>'+esc(escala)+'</b> · '+esc(nome):'<b>'+esc(nome)+'</b>'; }
+function jurOrdem(l){ return l.slice().sort(function(a,b){ return apelido(a.nome,a.escala).localeCompare(apelido(b.nome,b.escala),"pt-BR",{sensitivity:"base"}); }); }
+function fotosHtml(l){ return l&&l.length?'<div class="fotosl">'+l.map(function(u,i){ return '<a class="f" href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="Foto '+(i+1)+' da letra" loading="lazy"><span class="n">'+(i+1)+'/'+l.length+'</span></a>'; }).join("")+'</div>':""; }
+/* letra digitada e/ou fotos da letra; aviso quando a equipe não mandou nenhuma das duas */
+function letraHtml(p, estilo){
+  var t=(p.letra?'<div class="letra-txt"'+(estilo||"")+'>'+esc(p.letra)+'</div>':"")+(p.fotos&&p.fotos.length?'<div style="margin-top:10px">'+fotosHtml(p.fotos)+'</div>':"");
+  return t||'<div class="vazio" style="margin-top:10px">A equipe não enviou a letra por escrito.</div>';
+}
+/* foto do celular → JPEG de até 1600 px (cabe folgado no limite do servidor) */
+function reduzirFoto(arq){
+  return new Promise(function(ok,ko){
+    var url=URL.createObjectURL(arq), im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas");
+      c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+      var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      var q=.82, d=c.toDataURL("image/jpeg",q); while(d.length>1900000&&q>.4){ q-=.12; d=c.toDataURL("image/jpeg",q); }
+      ok(d);
+    };
+    im.onerror=function(){ URL.revokeObjectURL(url); ko(new Error("Não deu para abrir essa imagem. Tire a foto de novo.")); };
+    im.src=url;
+  });
+}
+/* igual à urna: 1) matrícula → Avançar; 2) 3 primeiros dígitos do CPF → Entrar */
+function doisPassos(alvo, topo, botao, enviar){
+  var mat="";
+  function passo1(erro){
+    alvo.innerHTML=topo+'<form id="f" class="stack" novalidate><div class="passo">Passo 1 de 2</div>'+
+      '<label class="field big"><span>Digite sua matrícula</span><input id="mat" inputmode="numeric" autocomplete="off" value="'+esc(mat)+'"></label>'+
+      '<div id="err"></div><button class="btn primary lg">Avançar</button></form>';
+    if(erro) erroEm($("#err"),erro);
+    var i=$("#mat"); i.focus();
+    $("#f").onsubmit=function(ev){ ev.preventDefault(); mat=i.value.trim();
+      if(!mat){ erroEm($("#err"),"Digite sua matrícula."); return; }
+      if(!INFO||INFO.verificacao==="nenhuma") ir(""); else passo2(); };
+  }
+  function passo2(){
+    var cpf3=INFO.verificacao==="cpf3", num=/cpf/.test(INFO.verificacao);
+    alvo.innerHTML=topo+'<form id="f" class="stack" novalidate><div class="passo">Passo 2 de 2 · matrícula <b>'+esc(mat)+'</b></div>'+
+      '<label class="field big"><span>'+esc(cpf3?"Digite os 3 primeiros números do seu CPF":INFO.verificacaoLbl)+'</span>'+
+      '<input id="conf" '+(num?'inputmode="numeric" maxlength="'+(cpf3?3:4)+'"':'')+' autocomplete="off"></label>'+
+      '<div id="err"></div><button class="btn primary lg" id="go">'+esc(botao)+'</button>'+
+      '<button type="button" class="link" id="volta">← Trocar matrícula</button></form>';
+    var i=$("#conf"); i.focus();
+    $("#volta").onclick=function(){ passo1(); };
+    $("#f").onsubmit=function(ev){ ev.preventDefault(); ir(i.value.trim()); };
+  }
+  function ir(c){
+    var b=$("#go"); busy(b,true,"Conferindo…");
+    enviar(mat,c).catch(function(e){
+      busy(b,false);
+      if(/matr[ií]cula/i.test(e.message)) passo1(e.message); else { erroEm($("#err"),e.message); var i=$("#conf"); if(i){ i.value=""; i.focus(); } }
+    });
+  }
+  passo1();
+}
+function situacaoTxt(){
+  var s=INFO.situacao;
+  if(s==="antes") return '<div class="note warn">As inscrições abrem em '+esc(localBr(INFO.inicio))+'.</div>';
+  if(s==="depois"||s==="desabilitada") return '<div class="note warn">As inscrições estão encerradas. Se a sua equipe já se inscreveu, entre para acompanhar.</div>';
+  return INFO.fim?'<div class="note info">Inscrições abertas até <b>'+esc(localBr(INFO.fim))+'</b>.</div>':"";
+}
+
+/* =================== inscrição =================== */
+var EU={m:"",c:""};
+function telaEntrada(){
+  quem("");
+  app.innerHTML='<div class="narrow"><div class="card pad stack" id="caixa"></div></div>';
+  var topo='<div><h2>Inscrição da paródia</h2><p class="muted" style="margin:6px 0 0">Tema: <b>'+esc(INFO.tema)+'</b></p></div>'+situacaoTxt();
+  doisPassos($("#caixa"),topo,"Entrar",function(m,c){ return api("parConsultar",m,c).then(function(r){ EU={m:m,c:c}; telaEquipe(r); }); });
+}
+function telaEquipe(r){
+  quem('<span>'+esc(r.nome.split(" ")[0])+'</span><button class="btn sm" id="sair">Sair</button>');
+  $("#sair").onclick=function(){ EU={m:"",c:""}; telaEntrada(); };
+  var p=r.parodia||{}, st="";
+  if(r.parodia){
+    st='<div class="card pad stack"><div class="row" style="justify-content:space-between"><div><div class="lbl">Sua inscrição</div><h2 style="margin-top:4px">'+esc(p.equipe)+'</h2></div>'+pill(p.status)+'</div>'+
+      '<div class="muted">“'+esc(p.musica)+'” · '+esc(p.artista)+' · enviada em '+esc(dataBr(p.criada))+'</div>'+
+      (p.status==="recusada"?'<div class="note bad"><b>A comissão não aprovou esta paródia.</b>'+(p.motivo?' '+esc(p.motivo):'')+'</div>':'')+
+      (p.status==="aprovada"?'<div class="note ok">Paródia aprovada! Agora é ensaiar para a apresentação.</div>':'')+
+      (p.status==="pendente"?'<div class="note info">Aguardando a aprovação da comissão.'+(r.podeEditar?' Até lá você pode alterar.':'')+'</div>':'')+
+      (!r.podeEditar&&(p.letra||(p.fotos&&p.fotos.length))?'<details><summary class="small" style="cursor:pointer">Ver a letra enviada</summary><div style="margin-top:10px">'+letraHtml(p)+'</div></details>':'')+
+    '</div>';
+  }
+  var form = !r.podeEditar ? "" :
+    '<form id="f" class="card pad stack" novalidate>'+
+      (r.parodia?'<h3>Alterar inscrição</h3>':'<div><div class="lbl">Olá, '+esc(r.nome.split(" ")[0])+'</div><h2 style="margin-top:4px">Dados da paródia</h2></div>')+
+      '<label class="field"><span>Nome da equipe</span><input id="equipe" maxlength="80" value="'+esc(p.equipe)+'" required></label>'+
+      '<div class="grid2">'+
+        '<label class="field"><span>Música original</span><input id="musica" maxlength="120" value="'+esc(p.musica)+'" placeholder="Ex.: Evidências" required></label>'+
+        '<label class="field"><span>Cantor ou banda</span><input id="artista" maxlength="120" value="'+esc(p.artista)+'" placeholder="Ex.: Chitãozinho & Xororó" required></label>'+
+      '</div>'+
+      '<label class="field"><span>Integrantes da equipe</span><textarea id="integ" maxlength="1500" placeholder="Um por linha: nome e matrícula">'+esc(p.integrantes)+'</textarea><small>Você ('+esc(r.nome)+') já entra como responsável.</small></label>'+
+      '<label class="field"><span>Celular para contato <span class="muted">(opcional)</span></span><input id="cel" inputmode="tel" maxlength="20" value="'+esc(p.celular)+'"></label>'+
+      '<label class="field"><span>Letra da paródia <span class="muted">(opcional)</span></span><textarea id="letra" class="letra" maxlength="8000" placeholder="Se quiser, escreva a letra completa, com os refrões.">'+esc(p.letra)+'</textarea><div class="cont" id="cont"></div></label>'+
+      '<div class="field"><span>Ou mande foto da letra <span class="muted">(opcional, até 4 fotos)</span></span><div id="fl"></div>'+
+        '<label class="btn foto" for="ffoto" id="lfoto">📷 Tirar foto da letra</label><input type="file" id="ffoto" accept="image/*" multiple hidden>'+
+        '<small>Escreveu no papel? Fotografe de perto, com boa luz, uma folha por foto.</small></div>'+
+      '<label class="check"><input type="checkbox" id="aceite"><span>Declaro que a letra foi criada pela nossa equipe, respeita colegas e a empresa, e autorizo a CIPA a divulgá-la e a apresentá-la nos eventos de segurança.</span></label>'+
+      '<div id="err"></div>'+
+      '<button class="btn primary lg" id="go">'+(r.parodia?'Salvar alterações':'Enviar inscrição')+'</button>'+
+    '</form>';
+  app.innerHTML='<div class="narrow stack">'+st+form+'</div>';
+  if(!r.podeEditar) return;
+  var le=$("#letra"); function cont(){ $("#cont").textContent=le.value.length+" / 8000"; } le.oninput=cont; cont();
+  var FOTOS=(p.fotos||[]).slice();
+  function mostraFotos(){
+    $("#fl").innerHTML=FOTOS.length?'<div class="fotosl" style="margin-bottom:8px">'+FOTOS.map(function(u,i){ return '<div class="f"><img src="'+esc(u)+'" alt="Foto '+(i+1)+' da letra"><button type="button" class="x" data-x="'+i+'" aria-label="Tirar esta foto">✕</button><span class="n">'+(i+1)+'</span></div>'; }).join("")+'</div>':"";
+    $("#fl").querySelectorAll("[data-x]").forEach(function(b){ b.onclick=function(){ FOTOS.splice(+b.dataset.x,1); mostraFotos(); }; });
+    $("#lfoto").hidden=FOTOS.length>=4; $("#lfoto").textContent=FOTOS.length?"📷 Tirar mais uma foto":"📷 Tirar foto da letra";
+  }
+  mostraFotos();
+  $("#ffoto").onchange=function(){
+    var arqs=Array.prototype.slice.call(this.files||[],0,4-FOTOS.length); this.value="";
+    if(!arqs.length) return;
+    $("#lfoto").textContent="Preparando a foto…";
+    arqs.reduce(function(pr,a){ return pr.then(function(){ return reduzirFoto(a).then(function(d){ FOTOS.push(d); }); }); },Promise.resolve())
+      .then(mostraFotos,function(e){ mostraFotos(); erroEm($("#err"),e.message); });
+  };
+  $("#f").onsubmit=function(ev){ ev.preventDefault();
+    var b=$("#go");
+    var d={equipe:$("#equipe").value,musica:$("#musica").value,artista:$("#artista").value,integrantes:$("#integ").value,celular:$("#cel").value,letra:le.value,fotos:FOTOS};
+    busy(b,true,FOTOS.some(function(u){ return /^data:/.test(u); })?"Enviando as fotos…":"Enviando…");
+    api("parSalvar",EU.m,EU.c,d,$("#aceite").checked).then(function(x){ telaEnviada(x); })
+      .catch(function(e){ busy(b,false); erroEm($("#err"),e.message); });
+  };
+}
+function telaEnviada(x){
+  app.innerHTML='<div class="narrow"><div class="card pad stack hero">'+
+    '<div class="ico">🎤</div><h2>'+(x.alterou?'Inscrição atualizada!':'Inscrição recebida!')+'</h2>'+
+    '<p class="muted" style="margin:0">Equipe <b>'+esc(x.equipe)+'</b>. Agora a comissão vai ler e aprovar. Para acompanhar, entre de novo com a sua matrícula.</p>'+
+    '<button class="btn" id="volta">Ver minha inscrição</button></div></div>';
+  window.scrollTo(0,0);
+  $("#volta").onclick=function(){ api("parConsultar",EU.m,EU.c).then(telaEquipe).catch(function(e){ toast(e.message); telaEntrada(); }); };
+}
+
+/* =================== jurados e comissão =================== */
+var JT=store("par_jur"), AT=store("par_adm"), DADOS=null, FILTRO="todas", ABA="parodias";
+
+function telaLoginJuri(modo){
+  if(PAGE==="admin") return telaLoginAdmin();
+  quem("");
+  modo=modo||"jurado";
+  app.innerHTML='<div class="narrow"><div class="card pad stack">'+
+    (PAGE==="presenca"?'':'<div class="tabs" role="group"><button data-m="jurado" aria-pressed="'+(modo==="jurado")+'">Sou jurado</button><button data-m="comissao" aria-pressed="'+(modo==="comissao")+'">Comissão da CIPA</button></div>')+
+    '<div id="caixa" class="stack"></div></div></div>';
+  app.querySelectorAll(".tabs button").forEach(function(b){ b.onclick=function(){ telaLoginJuri(b.dataset.m); }; });
+  if(modo==="jurado"){
+    doisPassos($("#caixa"),'<h2>Área dos jurados</h2>',"Entrar",function(m,c){
+      return api("parJuradoLogin",m,c).then(function(r){ JT=r.token; store("par_jur",JT); return carregarJurado(); }); });
+    return;
+  }
+  $("#caixa").innerHTML='<h2>Comissão</h2><form id="f" class="stack" novalidate><label class="field"><span>Usuário</span><input id="usu" autocomplete="username" value="admin"></label>'+
+    '<label class="field"><span>Senha</span><input id="sen" type="password" autocomplete="current-password"></label><div id="err"></div><button class="btn primary lg" id="go">Entrar</button></form>'+
+    '<p class="small muted" style="margin:0">Mesmo usuário e senha do /admin da urna.</p>';
+  $("#sen").focus();
+  $("#f").onsubmit=function(ev){ ev.preventDefault(); var b=$("#go"); busy(b,true,"Entrando…");
+    api("adminLogin",$("#usu").value,$("#sen").value).then(function(r){ AT=r.token; store("par_adm",AT); return PAGE==="presenca"?carregarPresenca():carregarAdmin(); })
+      .catch(function(e){ busy(b,false); erroEm($("#err"),e.message); });
+  };
+}
+function sair(){ pararCamera(); clearTimeout(VIVOP); store("par_jur",null); store("par_adm",null); JT=AT=null; DADOS=null; EU=null; telaLoginJuri(PAGE==="presenca"?"comissao":undefined); }
+
+/* =================== /admin unificado =================== */
+var RAIZ=app, SECAO=store("adm_secao")||"parodias", EU=null;
+var MENU=[["eleicao","🗳️","Eleição da CIPA","Candidatos, votação e resultado"],["parodias","🎤","Paródias","Inscrições, jurados e apuração"],
+  ["presenca","📋","Presença e sorteio","Check-in, brindes e estatísticas"],["colab","👥","Colaboradores","Admitidos, desligados e cadastro"],
+  ["config","⚙️","Configuração","Quem acessa e o nível de cada um"]];
+function telaLoginAdmin(){
+  app=RAIZ; quem(""); document.documentElement.classList.remove("painel");
+  app.innerHTML='<div class="narrow"><div class="card pad stack entra"><div><div class="lbl">Painel da CIPA</div><h2 style="margin-top:4px">Entrar</h2>'+
+    '<p class="muted" style="margin:6px 0 0">Comissão e jurados entram aqui com a matrícula.</p></div><div id="caixa" class="stack"></div>'+
+    '<button class="btn sm ghost" id="admusr" style="align-self:center">Entrar como administrador (usuário e senha)</button></div></div>';
+  $("#admusr").onclick=loginAdminUsuario;
+  passo1();
+  function passo1(){
+    $("#caixa").innerHTML='<form id="f1" class="stack" novalidate><div class="small muted">Passo 1 de 2</div><label class="field"><span>Sua matrícula</span><input id="mat" inputmode="numeric" autocomplete="username"></label><div id="err"></div><button class="btn primary lg" id="b1">Avançar</button></form>';
+    $("#mat").focus();
+    $("#f1").onsubmit=function(ev){ ev.preventDefault(); var m=$("#mat").value.trim(), b=$("#b1"); if(!m){ erroEm($("#err"),"Digite sua matrícula."); return; }
+      busy(b,true,"Verificando…");
+      api("acessoInicio",m).then(function(r){ passo2(m,r); }).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+  }
+  function passo2(m,r){
+    var volta='<button type="button" class="btn sm ghost" id="volta">← Trocar matrícula</button>';
+    if(r.nivel==="jurado"){
+      $("#caixa").innerHTML='<form id="f2" class="stack" novalidate><div class="small muted">Passo 2 de 2 · <span class="nivel jurado">Jurado</span></div>'+
+        '<label class="field"><span>3 primeiros números do CPF</span><input id="cpf" inputmode="numeric" maxlength="3" autocomplete="off"></label><div id="err"></div><button class="btn primary lg" id="b2">Entrar</button>'+volta+'</form>';
+      $("#cpf").focus();
+      $("#f2").onsubmit=function(ev){ ev.preventDefault(); var b=$("#b2"); busy(b,true,"Entrando…");
+        api("parJuradoLogin",m,$("#cpf").value).then(function(x){ JT=x.token; store("par_jur",JT); return carregarJurado(); }).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+    } else if(r.temSenha){
+      $("#caixa").innerHTML='<form id="f2" class="stack" novalidate><div class="small muted">Passo 2 de 2 · <span class="nivel comissao">Comissão</span></div><h3 style="margin:0">Olá, '+esc(r.nome)+'</h3>'+
+        '<label class="field"><span>Sua senha</span><input id="sen" type="password" autocomplete="current-password"></label><div id="err"></div><button class="btn primary lg" id="b2">Entrar</button>'+volta+
+        '<p class="small muted" style="margin:0">Esqueceu a senha? Peça para outra pessoa da comissão zerar em Configuração.</p></form>';
+      $("#sen").focus();
+      $("#f2").onsubmit=function(ev){ ev.preventDefault(); var b=$("#b2"); busy(b,true,"Entrando…");
+        api("acessoEntrar",m,$("#sen").value).then(entrouComissao).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+    } else {
+      $("#caixa").innerHTML='<form id="f2" class="stack" novalidate><div class="small muted">Primeiro acesso · <span class="nivel comissao">Comissão</span></div><h3 style="margin:0">Olá, '+esc(r.nome)+'! Crie sua senha</h3>'+
+        '<label class="field"><span>3 primeiros números do CPF</span><input id="cpf" inputmode="numeric" maxlength="3" autocomplete="off"></label>'+
+        '<label class="field"><span>Nova senha <span class="muted">(mínimo 6 caracteres)</span></span><input id="sen" type="password" autocomplete="new-password"></label>'+
+        '<label class="field"><span>Repita a senha</span><input id="sen2" type="password" autocomplete="new-password"></label><div id="err"></div><button class="btn primary lg" id="b2">Criar senha e entrar</button>'+volta+'</form>';
+      $("#cpf").focus();
+      $("#f2").onsubmit=function(ev){ ev.preventDefault(); var b=$("#b2");
+        if($("#sen").value!==$("#sen2").value){ erroEm($("#err"),"As duas senhas não são iguais."); return; }
+        busy(b,true,"Criando…");
+        api("acessoCriarSenha",m,$("#cpf").value,$("#sen").value).then(entrouComissao).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+    }
+    $("#volta").onclick=passo1;
+  }
+}
+function loginAdminUsuario(){
+  $("#caixa").innerHTML='<form id="f" class="stack" novalidate><label class="field"><span>Usuário</span><input id="usu" autocomplete="username" value="admin"></label>'+
+    '<label class="field"><span>Senha</span><input id="sen" type="password" autocomplete="current-password"></label><div id="err"></div><button class="btn primary lg" id="go">Entrar</button></form>';
+  $("#admusr").hidden=true; $("#sen").focus();
+  $("#f").onsubmit=function(ev){ ev.preventDefault(); var b=$("#go"); busy(b,true,"Entrando…");
+    api("adminLogin",$("#usu").value,$("#sen").value).then(function(r){ entrouComissao({token:r.token,nome:"Administrador"}); }).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+}
+function entrouComissao(r){ AT=r.token; store("par_adm",AT); EU={nome:r.nome||"Comissão"}; montarPainel(); }
+function montarPainel(){
+  pararCamera(); clearTimeout(VIVOP); clearTimeout(VIVO);
+  app=RAIZ; document.documentElement.classList.add("painel","redentor");
+  if(!EU) api("acessoEu",AT).then(function(x){ EU=x; var e=$(".menu .eu b"); if(e) e.textContent=x.nome; }).catch(function(){});
+  RAIZ.innerHTML='<div class="shell"><nav class="menu" aria-label="Menu do painel"><div class="mh">Painel da CIPA</div>'+
+    MENU.map(function(m){ return '<button data-sec="'+m[0]+'"'+(SECAO===m[0]?' aria-current="page"':'')+'><span class="i">'+m[1]+'</span><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'; }).join("")+
+    '<div class="eu">Conectado: <b>'+esc(EU?EU.nome:"…")+'</b></div></nav><section class="conteudo" id="conteudo"><div class="loading">Carregando…</div></section></div>';
+  RAIZ.querySelectorAll("[data-sec]").forEach(function(b){ b.onclick=function(){ SECAO=b.dataset.sec; store("adm_secao",SECAO); if(SECAO==="parodias") ABA="parodias"; montarPainel(); }; });
+  app=$("#conteudo");
+  if(SECAO==="eleicao"){ quem('<span>'+esc(EU?EU.nome.split(" ")[0]:"Comissão")+'</span><button class="btn sm" id="sair">Sair</button>'); $("#sair").onclick=sair;
+    app.innerHTML='<iframe class="eleicao" src="comissao?embed=1" title="Eleição da CIPA"></iframe>'; }
+  else if(SECAO==="presenca") inicioPresenca();
+  else if(SECAO==="config") telaAcessos();
+  else if(SECAO==="colab") telaColab();
+  else carregarAdmin();
+}
+window.addEventListener("message",function(e){ if(e.origin===location.origin&&e.data&&e.data.cipa==="sair"&&PAGE==="admin") sair(); });
+
+/* Configuração: quem entra no painel e com qual nível */
+function inicioPresenca(){
+  return api("preDados",AT).then(function(d){ PRE=d; PRE.evento=null; PRE.presentes=[]; PRE.sorteios=[]; HIST=false; telaPresenca(); })
+    .catch(function(e){ toast(e.message); if(/expirada/.test(e.message)) sair(); });
+}
+function telaAcessos(){
+  quem('<span>'+esc(EU?EU.nome.split(" ")[0]:"Comissão")+'</span><button class="btn sm" id="sair">Sair</button>'); $("#sair").onclick=sair;
+  api("acessoLista",AT).then(function(d){
+    var com=d.pessoas.filter(function(x){ return x.nivel==="comissao"; }), jur=jurOrdem(d.pessoas.filter(function(x){ return x.nivel==="jurado"; }));
+    app.innerHTML='<div class="stack acs">'+
+      '<header class="phead"><div class="pt"><span class="pic">⚙️</span><div style="min-width:0"><div class="lbl">Configuração</div><h2>Quem acessa o painel</h2>'+
+        '<div class="tema">Inclua a comissão e os jurados pela matrícula</div></div></div></header>'+
+      '<div class="stats">'+
+        '<div class="stat"><span class="si">👥</span><div><b>'+com.length+'</b><span class="l">na comissão</span></div></div>'+
+        '<div class="stat" style="--c:#1f8a5b"><span class="si">🔑</span><div><b>'+com.filter(function(x){ return x.temSenha; }).length+'<small> / '+com.length+'</small></b><span class="l">já criaram a senha</span></div></div>'+
+        '<div class="stat" style="--c:#d29500"><span class="si">⚖️</span><div><b>'+jur.length+'</b><span class="l">jurados</span></div></div>'+
+        '<div class="stat" style="--c:#5a6380"><span class="si">🛡️</span><div><b>'+esc(EU?EU.nome.split(" ")[0]:"—")+'</b><span class="l">conectado agora</span></div></div>'+
+      '</div>'+
+      '<div class="card pad"><p class="muted" style="margin:0">Todo mundo entra em <b>'+esc(location.host)+'/admin</b> com a matrícula. '+
+        '<span class="nivel comissao">Comissão</span> vê tudo (eleição, paródias, presença e configuração) e entra com <b>senha pessoal</b>, criada no primeiro acesso. '+
+        '<span class="nivel jurado">Jurado</span> vê só a votação das paródias e entra com os <b>3 primeiros números do CPF</b>.</p></div>'+
+      '<form id="fa" class="card pad row" novalidate style="align-items:end"><label class="field" style="flex:1 1 180px;margin:0"><span>Matrícula</span><input id="am" inputmode="numeric" autocomplete="off"></label>'+
+        '<label class="field" style="flex:0 1 200px;margin:0"><span>Nível de acesso</span><select id="an"><option value="comissao">Comissão</option><option value="jurado">Jurado</option></select></label>'+
+        '<button class="btn primary" id="ab">Incluir</button></form><div id="erra"></div>'+
+      '<div class="card pad stack"><h3 style="margin:0">Comissão <span class="n">'+com.length+'</span></h3>'+
+        (com.length?'<div class="tbl"><table><tbody>'+com.map(function(x){ return '<tr><td>'+pessoaHtml(x.nome,x.escala)+'<div class="small muted">Matrícula '+esc(x.matricula)+'</div></td>'+
+          '<td class="small">'+(x.temSenha?'✔ Senha criada'+(x.ultimo?'<div class="muted">último acesso '+esc(dataBr(x.ultimo))+'</div>':''):'<span class="muted">Ainda não entrou (cria a senha no 1º acesso)</span>')+'</td>'+
+          '<td style="text-align:right;white-space:nowrap">'+(x.temSenha?'<button class="btn sm ghost" data-zera="'+esc(x.matricula)+'">Zerar senha</button>':'')+
+          '<button class="btn sm danger" data-rm="'+esc(x.matricula)+'" data-n="comissao">Remover</button></td></tr>'; }).join("")+'</tbody></table></div>'
+          :'<p class="muted" style="margin:0">Ninguém ainda. Inclua as pessoas da comissão acima (o usuário administrador continua valendo).</p>')+'</div>'+
+      '<div class="card pad stack"><h3 style="margin:0">Jurados <span class="n">'+jur.length+'</span></h3>'+
+        (jur.length?'<div class="tbl"><table><tbody>'+jur.map(function(x){ return '<tr><td>'+pessoaHtml(x.nome,x.escala)+'<div class="small muted">Matrícula '+esc(x.matricula)+'</div></td>'+
+          '<td style="text-align:right"><button class="btn sm danger" data-rm="'+esc(x.matricula)+'" data-n="jurado">Remover</button></td></tr>'; }).join("")+'</tbody></table></div>'
+          :'<p class="muted" style="margin:0">Nenhum jurado ainda.</p>')+'</div>'+
+      '<div class="card pad row" style="justify-content:space-between"><div><b>Concurso de paródias</b><div class="small muted">Nome, tema, datas das inscrições e critérios de nota.</div></div><button class="btn" id="cfgpar">Abrir configuração da paródia</button></div>'+
+      '<div class="card pad row" style="justify-content:space-between"><div><b>Eleição da CIPA</b><div class="small muted">Datas, vagas, verificação e senha do administrador ficam no painel da eleição.</div></div><button class="btn" id="cfgele">Abrir eleição</button></div>'+
+    '</div>';
+    $("#fa").onsubmit=function(ev){ ev.preventDefault(); var b=$("#ab"), m=$("#am").value.trim(); if(!m){ erroEm($("#erra"),"Digite a matrícula."); return; }
+      busy(b,true,"Incluindo…"); api("acessoIncluir",AT,m,$("#an").value).then(function(){ toast("Acesso incluído."); telaAcessos(); }).catch(function(e){ busy(b,false); erroEm($("#erra"),e.message); }); };
+    app.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick=function(){
+      if(!confirm("Tirar o acesso de "+b.closest("tr").querySelector("b").textContent+"?")) return;
+      api("acessoRemover",AT,b.dataset.rm,b.dataset.n).then(function(){ toast("Acesso removido."); telaAcessos(); }).catch(function(e){ toast(e.message); }); }; });
+    app.querySelectorAll("[data-zera]").forEach(function(b){ b.onclick=function(){
+      if(!confirm("Zerar a senha? No próximo acesso a pessoa cria outra, confirmando os 3 primeiros números do CPF.")) return;
+      api("acessoZerarSenha",AT,b.dataset.zera).then(function(){ toast("Senha zerada."); telaAcessos(); }).catch(function(e){ toast(e.message); }); }; });
+    $("#cfgpar").onclick=function(){ SECAO="parodias"; ABA="config"; store("adm_secao",SECAO); montarPainel(); };
+    $("#cfgele").onclick=function(){ SECAO="eleicao"; store("adm_secao",SECAO); montarPainel(); };
+  }).catch(function(e){ toast(e.message); if(/expirada/.test(e.message)) sair(); });
+}
+/* Colaboradores: e-mails de admitidos e demitidos (pelo n8n ou colados aqui) */
+var CB=null, CBA="lista", CBF="ativos", CBQ="", CBPREV=null;
+function matTxt(m){ return m?'Matrícula '+esc(m):'<span class="cbt cpf">Sem matrícula</span>'; }
+function semAc(x){ return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+function telaColab(){
+  quem('<span>'+esc(EU?EU.nome.split(" ")[0]:"Comissão")+'</span><button class="btn sm" id="sair">Sair</button>'); $("#sair").onclick=sair;
+  api("colabDados",AT).then(function(d){ CB=d; desenhaColab(); }).catch(function(e){ toast(e.message); if(/expirada/.test(e.message)) sair(); });
+}
+function desenhaColab(){
+  var d=CB, l=d.colaboradores, em=d.email||{}, ult=d.historico.find(function(h){ return h.origem==="n8n"||h.origem==="email"; });
+  var novos=l.filter(function(x){ return x.novo&&x.ativo; }).length, semCpf=l.filter(function(x){ return x.ativo&&!x.temCpf; }).length,
+    semMat=l.filter(function(x){ return x.ativo&&x.semMatricula; }).length;
+  var abas=[["lista","👥 Cadastro",l.length],["atualizar","📨 Colar e-mail"],["hist","🕘 Atualizações",d.historico.length||""],["n8n","🔗 Integração"]];
+  var corpo="";
+  if(CBA==="lista"){
+    var f=[["ativos","Ativos",d.ativos],["novos","Admitidos (novos)",novos]].concat(semMat?[["semmat","⚠️ Sem matrícula",semMat]]:[]).concat([["semcpf","Sem CPF",semCpf],["bloqueados","Bloqueados",d.bloqueados]]);
+    corpo=(semMat?'<div class="note warn"><b>'+semMat+' admitido(s) sem matrícula.</b> O e-mail do RH não traz a matrícula: clique em <b>Editar</b> e complete. Até lá a pessoa não consegue fazer check-in.</div>':'');
+    corpo+='<div class="row" style="align-items:center;gap:10px"><div class="tabs" id="cbf" style="margin:0">'+f.map(function(x){ return '<button data-f="'+x[0]+'" aria-pressed="'+(CBF===x[0])+'">'+x[1]+'<span class="n">'+x[2]+'</span></button>'; }).join("")+'</div>'+
+      '<input id="cbq" class="busca" type="search" placeholder="Buscar nome, matrícula, escala ou setor" value="'+esc(CBQ)+'"></div><div id="cblista"></div>';
+  } else if(CBA==="atualizar"){
+    corpo='<div class="card pad stack"><p class="muted" style="margin:0">Cole aqui o texto do e-mail do RH (pode copiar a tabela inteira). O sistema acha cada pessoa pela <b>matrícula</b> ou, quando o e-mail não traz matrícula, pelo <b>nome completo</b>. '+
+        'Primeiro ele mostra o que vai mudar; só grava quando você confirmar.</p>'+
+      '<label class="field" style="max-width:320px"><span>Tipo do e-mail</span><select id="cbt"><option value="auto">Descobrir pelo texto</option><option value="admitidos">Admitidos (incluir / atualizar)</option><option value="demitidos">Demitidos (bloquear)</option></select></label>'+
+      '<label class="field"><span>Texto do e-mail</span><textarea id="cbtx" rows="10" placeholder="Matrícula   Nome   Cargo   Setor&#10;12345   FULANO DE TAL   MOTORISTA   TRÁFEGO"></textarea></label>'+
+      '<div id="cberr"></div><div class="row"><button class="btn primary" id="cbconf">Conferir</button></div></div><div id="cbprev"></div>';
+  } else if(CBA==="hist"){
+    corpo=d.historico.length?'<div class="stack">'+d.historico.map(function(h){
+      var adm=h.tipo==="admitidos", conf=(h.pessoas||[]).filter(function(x){ return /^Conferir/.test(x.acao||""); }).length, res=adm?[h.novos+" novos",h.atualizados+" atualizados"].concat(h.reativados?[h.reativados+" readmitidos"]:[]).join(" · "):h.bloqueados+" bloqueados"+(conf?" · ⚠️ "+conf+" para conferir":"");
+      return '<details class="card pad cbh"><summary><span class="cbt '+(adm?'adm':'dem')+'">'+(adm?'Admitidos':'Demitidos')+'</span><b>'+esc(dataBr(h.em))+'</b>'+
+        '<span class="muted small">'+(h.lidos?esc(res):'nenhum colaborador no e-mail')+' · '+(h.origem==="n8n"?'pelo n8n':h.origem==="email"?'pelo e-mail':'pelo painel')+(h.assunto?' · “'+esc(h.assunto)+'”':'')+'</span></summary>'+
+        (h.pessoas&&h.pessoas.length?'<div class="tbl"><table><tbody>'+h.pessoas.map(function(x){ return '<tr><td><b>'+esc(x.nome||"—")+'</b><div class="small muted">'+matTxt(x.matricula)+(x.setor?' · '+esc(x.setor):'')+'</div></td><td class="small">'+esc(x.acao)+'</td></tr>'; }).join("")+'</tbody></table></div>':'')+'</details>'; }).join("")+'</div>'
+      :'<div class="vazio grande"><span class="vi">🕘</span><b>Nenhuma atualização ainda</b>Quando chegar o primeiro e-mail do RH, ou quando você colar um, ele aparece aqui.</div>';
+  } else {
+    var emSt=!em.configurado?'<div class="note warn"><b>Ainda não configurada.</b> No EasyPanel, serviço da CIPA → <b>Ambiente</b>, coloque:<br><code>CIPA_EMAIL_USUARIO=</code>e-mail que recebe os avisos do RH<br><code>CIPA_EMAIL_SENHA=</code>senha de app do Google (16 letras)<br>Salve e clique em <b>Implantar</b>.</div>'
+      :em.erro?'<div class="note warn"><b>Erro na última leitura</b> ('+esc(dataBr(em.ultima))+'): '+esc(em.erro)+'</div>'
+      :'<p class="small muted" style="margin:0">Caixa <b>'+esc(em.usuario)+'</b> · última leitura '+(em.ultima?'<b>'+esc(dataBr(em.ultima))+'</b>':'ainda não feita')+(em.ultimoEmail?' · último e-mail do RH aplicado em <b>'+esc(dataBr(em.ultimoEmail))+'</b>':'')+'.</p>';
+    corpo='<div class="card pad stack"><h3 style="margin:0">Leitura direta do e-mail (recomendado)</h3>'+
+      '<p class="small muted" style="margin:0">O próprio sistema entra na caixa do RH a cada '+(em.intervaloMin||5)+' minutos (e antes de qualquer login), acha os e-mails de admitidos e demitidos e aplica sozinho. Não precisa do n8n.</p>'+
+      emSt+(em.configurado?'<div class="row"><button class="btn sm primary" id="cbem">📥 Buscar e-mails agora</button></div>':'')+'</div>'+
+      '<div class="card pad stack"><h3 style="margin:0">Como funciona</h3>'+
+      '<ol class="cbpassos"><li>O sistema (ou o n8n) olha a caixa de e-mail do RH.</li><li>E-mail com <b>admitidos</b>, <b>admissão</b>, <b>demitidos</b>, <b>demissão</b> ou <b>desligamento</b> no assunto é lido; os outros são ignorados.</li>'+
+        '<li>Admitido entra (ou tem os dados atualizados); demitido fica <b>bloqueado</b>: não faz check-in, não entra na paródia nem no painel. Nada é apagado.</li><li>Cada e-mail aparece em <b>🕘 Atualizações</b>.</li></ol>'+
+      '<p class="small muted" style="margin:0">A lista de eleitores da votação não muda: ela é o registro oficial da eleição.</p></div>'+
+      '<div class="card pad stack"><h3 style="margin:0">Pelo n8n (alternativa)</h3><p class="small muted" style="margin:0">Use só se não usar a leitura direta: com as duas ligadas o mesmo e-mail entra duas vezes (não estraga nada, só repete no histórico).</p>'+
+      '<ol class="cbpassos"><li>Baixe o fluxo pronto: <button class="btn sm primary" id="cbwf">⬇️ Baixar fluxo do n8n</button></li>'+
+        '<li>No n8n: <b>Workflows → Import from File</b> e escolha o arquivo.</li>'+
+        '<li>Abra o nó <b>E-mail do RH</b> e crie a credencial <b>IMAP</b> da caixa que recebe os e-mails (você digita o usuário e a senha lá no n8n).</li>'+
+        '<li>Ative o fluxo (botão <b>Active</b>).</li></ol>'+
+      '<div class="lk"><div style="min-width:0"><b>Endereço</b><div class="url">'+esc(d.endpoint)+'</div></div></div>'+
+      '<div class="lk"><div style="min-width:0;flex:1"><b>Chave da integração</b><div class="url" id="cbch">'+'•'.repeat(24)+'</div></div>'+
+        '<div class="row"><button class="btn sm" id="cbver">Mostrar</button><button class="btn sm" id="cbcp">Copiar</button><button class="btn sm danger" id="cbtroca">Trocar chave</button></div></div>'+
+      '<p class="small muted" style="margin:0">A chave já vai dentro do fluxo baixado. Se trocar a chave, baixe o fluxo de novo (ou troque o valor no nó <b>Enviar para a CIPA</b>).</p>'+
+      '<p class="small muted" style="margin:0">'+(ult?'Último e-mail recebido pelo n8n: <b>'+esc(dataBr(ult.em))+'</b>.':'O n8n ainda não mandou nenhum e-mail.')+'</p></div>';
+  }
+  app.innerHTML='<div class="stack">'+
+    '<header class="phead"><div class="pt"><span class="pic">👥</span><div style="min-width:0"><div class="lbl">Colaboradores</div><h2>Cadastro de colaboradores</h2>'+
+      '<div class="tema">Atualizado pelos e-mails de admitidos e demitidos</div></div></div>'+
+      '<span class="st'+(em.configurado&&!em.erro||ult?' on':'')+'">'+(em.configurado?(em.erro?'⚠️ erro ao ler o e-mail':'E-mail lido '+esc(dataBr(em.ultima||""))):ult?'n8n: '+esc(dataBr(ult.em)):'e-mail ainda não conectado')+'</span></header>'+
+    '<div class="stats">'+
+      '<div class="stat"><span class="si">👥</span><div><b>'+d.ativos+'</b><span class="l">ativos</span></div></div>'+
+      '<div class="stat" style="--c:#1f8a5b"><span class="si">🆕</span><div><b>'+novos+'</b><span class="l">admitidos pelo e-mail</span></div></div>'+
+      '<div class="stat" style="--c:#c0392b"><span class="si">⛔</span><div><b>'+d.bloqueados+'</b><span class="l">bloqueados (desligados)</span></div></div>'+
+      '<div class="stat'+(semCpf?' alerta':'')+'" style="--c:#d29500"><span class="si">🪪</span><div><b>'+semCpf+'</b><span class="l">ativos sem CPF</span></div></div>'+
+    '</div>'+
+    '<nav class="subnav" aria-label="Seções de colaboradores">'+abas.map(function(a){ return '<button data-ca="'+a[0]+'" aria-pressed="'+(CBA===a[0])+'">'+esc(a[1])+(a[2]!==undefined&&a[2]!==""?'<span class="n">'+a[2]+'</span>':'')+'</button>'; }).join("")+'</nav>'+
+    corpo+'</div>';
+  app.querySelectorAll("[data-ca]").forEach(function(b){ b.onclick=function(){ CBA=b.dataset.ca; CBPREV=null; desenhaColab(); }; });
+  if(CBA==="lista"){
+    app.querySelectorAll("#cbf [data-f]").forEach(function(b){ b.onclick=function(){ CBF=b.dataset.f; desenhaColab(); }; });
+    $("#cbq").oninput=function(){ CBQ=this.value; listaColab(); };
+    listaColab();
+  }
+  if(CBA==="atualizar") ligarColar();
+  if(CBA==="n8n"){
+    var vis=false;
+    $("#cbver").onclick=function(){ vis=!vis; $("#cbch").textContent=vis?d.chave:'•'.repeat(24); this.textContent=vis?"Esconder":"Mostrar"; };
+    $("#cbcp").onclick=function(){ (navigator.clipboard?navigator.clipboard.writeText(d.chave):Promise.reject()).then(function(){ toast("Chave copiada."); },function(){ prompt("Copie a chave:",d.chave); }); };
+    $("#cbtroca").onclick=function(){ if(!confirm("Trocar a chave? O fluxo do n8n que usa a chave atual para de funcionar até você baixar o fluxo de novo.")) return;
+      api("colabTrocarChave",AT).then(function(x){ CB=x; desenhaColab(); toast("Chave trocada. Baixe o fluxo de novo."); }).catch(function(e){ toast(e.message); }); };
+    $("#cbwf").onclick=function(){ baixarFluxo(d); };
+    if($("#cbem")) $("#cbem").onclick=function(){ var b=this; b.disabled=true; b.textContent="Buscando…";
+      api("colabEmailAgora",AT).then(function(x){ CB=x; desenhaColab(); toast(x.novos?x.novos+" e-mail(s) do RH aplicado(s).":"Nenhum e-mail novo do RH."); })
+        .catch(function(e){ toast(e.message); telaColab(); }); };
+  }
+}
+function listaColab(){
+  var q=semAc(CBQ).trim(), l=CB.colaboradores.filter(function(x){
+    if(CBF==="ativos"&&!x.ativo) return false; if(CBF==="bloqueados"&&x.ativo) return false;
+    if(CBF==="novos"&&!(x.novo&&x.ativo)) return false; if(CBF==="semmat"&&!(x.ativo&&x.semMatricula)) return false; if(CBF==="semcpf"&&!(x.ativo&&!x.temCpf)) return false;
+    return !q||semAc(x.nome+" "+x.matricula+" "+x.escala+" "+x.setor+" "+x.cargo).indexOf(q)>=0; });
+  var mostra=l.slice(0,200);
+  $("#cblista").innerHTML=l.length?'<div class="card tbl cbl"><table><tbody>'+mostra.map(function(x){
+    return '<tr'+(x.ativo?'':' class="bloq"')+'><td>'+pessoaHtml(x.nome,x.escala)+'<div class="small muted">'+matTxt(x.matricula)+(x.cargo?' · '+esc(x.cargo):'')+'</div></td>'+
+      '<td class="small">'+esc(x.setor||"—")+'</td>'+
+      '<td class="small">'+(x.ativo?'':'<span class="cbt dem">Bloqueado</span> <span class="muted">'+esc(x.demissao||dataBr(x.bloqueadoEm).split(" ")[0])+'</span>')+
+        (x.novo&&x.ativo?'<span class="cbt adm">Novo</span> ':'')+(x.ativo&&!x.temCpf?'<span class="cbt cpf">Sem CPF</span>':'')+'</td>'+
+      '<td style="text-align:right;white-space:nowrap"><button class="btn sm '+(x.semMatricula?'primary':'ghost')+'" data-ed="'+esc(x.chave)+'">'+(x.semMatricula?'Completar':'Editar')+'</button>'+
+        (x.ativo?'<button class="btn sm danger" data-bl="'+esc(x.chave)+'">Bloquear</button>':'<button class="btn sm" data-desbl="'+esc(x.chave)+'">Desbloquear</button>')+'</td></tr>'; }).join("")+'</tbody></table></div>'+
+    (l.length>mostra.length?'<p class="small muted" style="margin:6px 0 0">Mostrando 200 de '+l.length+'. Use a busca para achar os outros.</p>':'')
+    :'<div class="vazio">Ninguém aqui'+(q?' com essa busca':'')+'.</div>';
+  var acha=function(m){ return CB.colaboradores.find(function(x){ return x.chave===m; }); };
+  app.querySelectorAll("[data-ed]").forEach(function(b){ b.onclick=function(){ editarColab(acha(b.dataset.ed)); }; });
+  app.querySelectorAll("[data-bl]").forEach(function(b){ b.onclick=function(){ var x=acha(b.dataset.bl);
+    if(!confirm("Bloquear "+x.nome+"? A pessoa não faz mais check-in nem entra na paródia ou no painel. Nada é apagado.")) return;
+    api("colabBloquear",AT,x.chave,true).then(function(r){ CB=r; desenhaColab(); toast("Bloqueado."); }).catch(function(e){ toast(e.message); }); }; });
+  app.querySelectorAll("[data-desbl]").forEach(function(b){ b.onclick=function(){ var x=acha(b.dataset.desbl);
+    api("colabBloquear",AT,x.chave,false).then(function(r){ CB=r; desenhaColab(); toast("Desbloqueado."); }).catch(function(e){ toast(e.message); }); }; });
+}
+function editarColab(x){
+  dlg('<div class="row" style="justify-content:space-between"><h2>Editar colaborador</h2><button class="btn sm ghost" id="fx" aria-label="Fechar">✕</button></div>'+
+    '<form id="fed" class="stack" novalidate>'+(x.semMatricula?'<div class="note warn">O e-mail do RH veio sem a matrícula. Digite a matrícula para a pessoa poder fazer check-in.</div>'+
+      '<label class="field"><span>Matrícula</span><input id="emat" inputmode="numeric" maxlength="20" autocomplete="off"></label>':'<div class="small muted">Matrícula '+esc(x.matricula)+'</div>')+
+    '<label class="field"><span>Nome</span><input id="enome" maxlength="120" value="'+esc(x.nome)+'"></label>'+
+    '<label class="field"><span>Nome de escala (apelido)</span><input id="eesc" maxlength="60" value="'+esc(x.escala)+'"></label>'+
+    '<div class="row"><label class="field" style="flex:1 1 160px"><span>Cargo</span><input id="ecar" maxlength="120" value="'+esc(x.cargo)+'"></label>'+
+    '<label class="field" style="flex:1 1 160px"><span>Setor</span><input id="eset" maxlength="120" value="'+esc(x.setor)+'"></label></div>'+
+    '<label class="field"><span>CPF <span class="muted">('+(x.temCpf?'já cadastrado; deixe em branco para manter':'3 primeiros números ou o CPF completo')+')</span></span><input id="ecpf" inputmode="numeric" maxlength="14" autocomplete="off"></label>'+
+    '<div id="erred"></div><div class="row end"><button class="btn primary">Salvar</button></div></form>');
+  $("#fx").onclick=fecharDlg; ($("#emat")||$("#enome")).focus();
+  $("#fed").onsubmit=function(e2){ e2.preventDefault();
+    api("colabSalvar",AT,x.chave,{matricula:$("#emat")?$("#emat").value:"",nome:$("#enome").value,escala:$("#eesc").value,cargo:$("#ecar").value,setor:$("#eset").value,cpf:$("#ecpf").value})
+      .then(function(r){ fecharDlg(); CB=r; desenhaColab(); toast("Salvo."); }).catch(function(e){ erroEm($("#erred"),e.message); }); };
+}
+function ligarColar(){
+  var conf=$("#cbconf");
+  conf.onclick=function(){ var tx=$("#cbtx").value; if(!tx.trim()){ erroEm($("#cberr"),"Cole o texto do e-mail."); return; }
+    erroEm($("#cberr"),""); busy(conf,true,"Conferindo…");
+    api("colabColar",AT,tx,$("#cbt").value,false).then(function(r){ busy(conf,false); CBPREV={texto:tx,tipo:r.previa.tipo,p:r.previa}; prevColab(); })
+      .catch(function(e){ busy(conf,false); erroEm($("#cberr"),e.message); }); };
+}
+function prevColab(){
+  var v=CBPREV.p, adm=v.tipo==="admitidos";
+  var nums=adm?[["🆕",v.novos,"novos","#1f8a5b"],["✏️",v.atualizados,"atualizados","#3e4095"],["↩️",v.reativados,"readmitidos","#d29500"]]
+              :[["⛔",v.bloqueados,"serão bloqueados","#c0392b"],["❔",v.naoAchados,"não achados no cadastro","#d29500"],["✔",v.jaBloqueados,"já estavam bloqueados","#5a6380"]].concat(v.conferir?[["⚠️",v.conferir,"para conferir à mão","#d29500"]]:[]);
+  $("#cbprev").innerHTML='<div class="card pad stack"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">E-mail de <span class="cbt '+(adm?'adm':'dem')+'">'+(adm?'Admitidos':'Demitidos')+'</span> · '+v.lidos+' pessoa(s)</h3>'+
+      '<button class="btn primary" id="cbapl">'+(adm?'Confirmar e atualizar':'Confirmar e bloquear')+'</button></div>'+
+    '<div class="stats">'+nums.map(function(n){ return '<div class="stat" style="--c:'+n[3]+'"><span class="si">'+n[0]+'</span><div><b>'+n[1]+'</b><span class="l">'+n[2]+'</span></div></div>'; }).join("")+'</div>'+
+    '<div class="tbl"><table><tbody>'+v.pessoas.map(function(x){ return '<tr><td><b>'+esc(x.nome||"—")+'</b><div class="small muted">'+matTxt(x.matricula)+(x.setor?' · '+esc(x.setor):'')+'</div></td><td class="small">'+esc(x.acao)+'</td></tr>'; }).join("")+'</tbody></table></div>'+
+    (v.ignoradas&&v.ignoradas.length?'<div class="note warn"><b>Linhas que não entendi</b> (confira se falta alguém):<ul style="margin:6px 0 0;padding-left:18px">'+v.ignoradas.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul></div>':'')+
+  '</div>';
+  $("#cbprev").scrollIntoView({behavior:"smooth",block:"start"});
+  $("#cbapl").onclick=function(){ var b=this; busy(b,true,"Gravando…");
+    api("colabColar",AT,CBPREV.texto,CBPREV.tipo,true).then(function(r){ CB=r; CBPREV=null; CBA="hist"; desenhaColab(); toast("Cadastro atualizado."); })
+      .catch(function(e){ busy(b,false); toast(e.message); }); };
+}
+function baixarFluxo(d){
+  var corpo='={{ JSON.stringify({ fn: "colabSync", args: ["'+d.chave+'", $json.textHtml || $json.textPlain || $json.text || "", $json.subject || "", "auto"] }) }}';
+  var wf={name:"CIPA – admitidos e demitidos",nodes:[
+    {parameters:{mailbox:"INBOX",postProcessAction:"read",format:"simple",options:{}},name:"E-mail do RH",type:"n8n-nodes-base.emailReadImap",typeVersion:2,position:[0,0]},
+    {parameters:{conditions:{options:{caseSensitive:false,leftValue:"",typeValidation:"loose"},combinator:"and",
+      conditions:[{id:"assunto",leftValue:"={{ ($json.subject || '').toLowerCase() }}",rightValue:"admiti|admiss|demiti|demiss|deslig",operator:{type:"string",operation:"regex"}}]},options:{}},
+      name:"Só admitidos e demitidos",type:"n8n-nodes-base.filter",typeVersion:2,position:[240,0]},
+    {parameters:{method:"POST",url:d.endpoint,sendBody:true,specifyBody:"json",jsonBody:corpo,options:{}},name:"Enviar para a CIPA",type:"n8n-nodes-base.httpRequest",typeVersion:4.2,position:[480,0]}],
+    connections:{"E-mail do RH":{main:[[{node:"Só admitidos e demitidos",type:"main",index:0}]]},"Só admitidos e demitidos":{main:[[{node:"Enviar para a CIPA",type:"main",index:0}]]}},
+    settings:{executionOrder:"v1"}};
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(wf,null,2)],{type:"application/json"}));
+  a.download="cipa-admitidos-demitidos.n8n.json"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+function carregarJurado(){ return api("parJuradoDados",JT).then(function(d){ DADOS=d; telaJurado(); }).catch(function(e){ store("par_jur",null); JT=null; toast(e.message); telaLoginJuri(); }); }
+function carregarAdmin(){ return api("parAdmin",AT).then(function(d){ DADOS=d; telaAdmin(); }).catch(function(e){ store("par_adm",null); AT=null; toast(e.message); telaLoginJuri("comissao"); }); }
+
+function contagem(lista){ var c={todas:lista.length,pendente:0,aprovada:0,recusada:0}; lista.forEach(function(p){ c[p.status]++; }); return c; }
+function filtros(lista,render){
+  var c=contagem(lista);
+  return '<div class="tabs noprint" id="filtros">'+[["todas","Todas"],["pendente","Aguardando"],["aprovada","Aprovadas"],["recusada","Não aprovadas"]].map(function(f){
+    return '<button data-f="'+f[0]+'" aria-pressed="'+(FILTRO===f[0])+'">'+f[1]+'<span class="n">'+c[f[0]]+'</span></button>'; }).join("")+'</div>';
+}
+function ligarFiltros(render){ app.querySelectorAll("#filtros button").forEach(function(b){ b.onclick=function(){ FILTRO=b.dataset.f; render(); }; }); }
+function somaNota(n){ return n?n.notas.reduce(function(a,b){ return a+Number(b); },0):null; }
+function fmt(n){ return n==null?"—":(Math.round(n*100)/100).toLocaleString("pt-BR",{maximumFractionDigits:2}); }
+
+function telaJurado(){
+  var d=DADOS, lista=d.parodias.slice().sort(porEscala);   // ordem alfabética pelo nome de escala do responsável
+  quem('<span>Jurado: '+esc(d.jurado.nome.split(" ")[0])+'</span><button class="btn sm" id="sair">Sair</button>');
+  $("#sair").onclick=sair;
+  var semNota=lista.filter(function(p){ return !p.propria&&!p.minhaNota; }).length;
+  app.innerHTML='<div class="stack">'+
+    '<div class="row" style="justify-content:space-between"><h2>Paródias para avaliar</h2>'+
+    (lista.length?'<button class="btn" id="imp">Imprimir letras</button>':'')+'</div>'+
+    (!lista.length?'<div class="card pad muted">A comissão ainda não aprovou nenhuma paródia. Volte mais tarde.</div>':
+      (semNota?'<div class="note info">Falta a sua nota em <b>'+semNota+'</b> paródia(s).</div>':'<div class="note ok">Você já deu nota em todas.</div>')+
+      '<div class="lista">'+lista.map(function(p){
+        return '<button class="item" data-id="'+p.id+'"><div><h3>'+esc(p.equipe)+'</h3><div class="meta">“'+esc(p.musica)+'” · '+esc(p.artista)+'</div></div>'+
+          '<div class="lado">'+(p.propria?'<span class="small muted">sua equipe</span>':(p.minhaNota?'<span class="pill aprovada">Nota '+fmt(somaNota(p.minhaNota))+'</span>':'<span class="pill pendente">Dar nota</span>'))+'</div></button>';
+      }).join("")+'</div>')+
+  '</div>';
+  app.querySelectorAll(".item").forEach(function(b){ b.onclick=function(){ abrirJurado(+b.dataset.id); }; });
+  var imp=$("#imp"); if(imp) imp.onclick=function(){ imprimir(lista); };
+}
+
+function fecharDlg(){ $("#dlg").innerHTML=""; document.body.style.overflow=""; }
+function dlg(html){ $("#dlg").innerHTML='<div class="dlg noprint"><div class="card pad stack">'+html+'</div></div>'; document.body.style.overflow="hidden";
+  $("#dlg .dlg").onclick=function(ev){ if(ev.target===this) fecharDlg(); }; }
+function detalhe(p){
+  // o ✕ fica numa barra fixa no topo da janela (no celular ele caía para baixo do selo e sumia ao rolar a letra)
+  return '<div class="dlgtop"><span>'+pill(p.status)+'</span><button class="btn sm" id="fx" aria-label="Fechar">✕ Fechar</button></div>'+
+    '<div><div class="lbl">Equipe</div><h2 style="margin-top:2px">'+esc(p.equipe)+'</h2>'+
+    '<div class="muted">Paródia de “'+esc(p.musica)+'” · '+esc(p.artista)+'</div></div>'+
+    '<div class="small"><b>Responsável:</b> '+esc(p.matricula)+' – '+pessoaHtml(p.responsavel,p.escala)+(p.setor?' · '+esc(p.setor):'')+(p.celular?' · '+esc(p.celular):'')+'</div>'+
+    (p.integrantes?'<div class="small"><b>Integrantes:</b><br>'+esc(p.integrantes).replace(/\n/g,"<br>")+'</div>':'')+
+    (p.motivo?'<div class="note '+(p.status==="recusada"?"bad":"warn")+'"><b>Motivo:</b> '+esc(p.motivo)+'</div>':'')+
+    (p.validadoPor?'<div class="small muted">Última validação: '+esc(p.validadoPor)+' em '+esc(dataBr(p.validadoEm))+'</div>':'')+
+    letraHtml(p);
+}
+/* nota de 0,0 a 10,0: um select para o inteiro e outro para a casa decimal (nota quebrada evita empate) */
+function campoNota(i,v){
+  var ti=v==null?null:Math.floor(v+1e-9), td=v==null?0:Math.round((v-ti)*10);
+  var a='<option value="">–</option>'; for(var n=10;n>=0;n--) a+='<option value="'+n+'"'+(ti===n?" selected":"")+'>'+n+'</option>';
+  var b=''; for(var k=0;k<=9;k++) b+='<option value="'+k+'"'+(td===k?" selected":"")+'>'+k+'</option>';
+  return '<span class="nq"><select data-i="'+i+'" aria-label="Nota (inteiro)">'+a+'</select><b>,</b><select data-d="'+i+'" aria-label="Casa decimal"'+(ti===10?' disabled':'')+'>'+b+'</select></span>';
+}
+function abrirJurado(id){
+  var p=DADOS.parodias.find(function(x){ return x.id===id; }); if(!p) return;
+  var crit=DADOS.cfg.criterios, mn=p.minhaNota;
+  var acoes = p.propria ? '<div class="note info">Esta é a paródia da sua equipe: as notas ficam com os outros jurados.</div>' :
+    '<form id="fn" class="stack" novalidate style="border-top:1px solid var(--line);padding-top:16px"><div class="lbl">Sua nota (0 a 10, pode usar casa decimal: ex. 8,7)</div><div class="notas">'+
+      crit.map(function(c,i){ return '<div class="nota"><span>'+esc(c)+'</span>'+campoNota(i,mn?Number(mn.notas[i]):null)+'</div>'; }).join("")+
+    '</div><div class="row" style="justify-content:space-between"><span class="muted">Total</span><span class="total" id="tot">'+fmt(somaNota(mn))+'</span></div>'+
+    '<label class="field"><span>Comentário <span class="muted">(opcional)</span></span><textarea id="com" maxlength="400" style="min-height:60px">'+esc(mn?mn.comentario:"")+'</textarea></label>'+
+    '<div id="errn"></div><button class="btn primary lg" id="sn">'+(mn?'Atualizar nota':'Salvar nota')+'</button></form>';
+  dlg(detalhe(p)+acoes);
+  $("#fx").onclick=fecharDlg;
+  var fn=$("#fn"); if(!fn) return;
+  var ins=fn.querySelectorAll("select[data-i]");
+  function valor(i){ if(i.value==="") return null; var d=fn.querySelector('select[data-d="'+i.dataset.i+'"]'); return Math.round((Number(i.value)+(Number(i.value)<10?Number(d.value)/10:0))*10)/10; }
+  function tot(){ var s=0,ok=true; ins.forEach(function(i){ var v=valor(i); if(v==null) ok=false; else s+=v; }); $("#tot").textContent=ok?fmt(s):"—"; }
+  fn.querySelectorAll("select").forEach(function(x){ x.onchange=function(){
+    ins.forEach(function(i){ var d=fn.querySelector('select[data-d="'+i.dataset.i+'"]'); d.disabled=i.value==="10"; if(i.value==="10") d.value="0"; });
+    tot(); }; });
+  fn.onsubmit=function(ev){ ev.preventDefault(); var b=$("#sn");
+    var notas=Array.prototype.map.call(ins,valor);
+    if(notas.some(function(n){ return n===null; })){ erroEm($("#errn"),"Escolha uma nota para cada critério."); return; }
+    busy(b,true,"Salvando…");
+    api("parNota",JT,id,notas,$("#com").value).then(function(d){ DADOS=d; telaJurado(); fecharDlg(); toast("Nota salva."); })
+      .catch(function(e){ busy(b,false); erroEm($("#errn"),e.message); });
+  };
+}
+
+function imprimir(lista){
+  if(!lista.length){ toast("Nenhuma paródia aprovada para imprimir."); return; }
+  $("#impressao").innerHTML=lista.map(function(p){ return '<section class="folha"><p style="font-size:10pt;color:#555">'+esc((DADOS.cfg.titulo||""))+'</p><h2>'+esc(p.equipe)+'</h2>'+
+    '<p><b>Música original:</b> “'+esc(p.musica)+'” – '+esc(p.artista)+'<br><b>Responsável:</b> '+esc(p.responsavel)+(p.integrantes?'<br><b>Integrantes:</b> '+esc(p.integrantes).replace(/\n/g,", "):'')+'</p>'+(p.letra?'<pre>'+esc(p.letra)+'</pre>':'')+(p.fotos||[]).map(function(u){ return '<img src="'+esc(u)+'" alt="">'; }).join("")+
+    (!p.letra&&!(p.fotos&&p.fotos.length)?'<p><i>(letra não enviada por escrito)</i></p>':'')+'</section>'; }).join("");
+  setTimeout(function(){ window.print(); },50);
+}
+
+/* ---------- comissão ---------- */
+function telaAdmin(){
+  var d=DADOS;
+  quem('<span>Comissão</span><button class="btn sm" id="sair">Sair</button>');
+  $("#sair").onclick=sair;
+  var link=/\/\/parodia\./.test(d.urlApp)?d.urlApp:d.urlApp+"parodia";   // no domínio da paródia a raiz já é a inscrição
+  var abas=[["parodias","🎵 Paródias",d.parodias.length],["ranking","🏆 Apuração"],["jurados","⚖️ Jurados",d.jurados.length],["links","🔗 Links e QR"],["historico","📁 Histórico",(d.edicoes||[]).length||""],["config","⚙️ Configuração"]];
+  var corpo="";
+  if(ABA==="parodias"){
+    if(!telaAdmin.ja){ telaAdmin.ja=1; if(contagem(d.parodias).pendente) FILTRO="pendente"; }   // abre direto no que falta aprovar
+    var lista=d.parodias.filter(function(p){ return FILTRO==="todas"||p.status===FILTRO; })
+      .sort(porEscala);   // ordem alfabética pelo nome de escala do responsável
+    corpo=filtros(d.parodias)+(lista.length?'<div class="apv">'+lista.map(function(p){
+      return '<article class="ap '+esc(p.status)+'"><div class="cab"><div style="min-width:0"><h3>'+esc(p.equipe)+'</h3>'+
+          '<div class="meta">🎵 “'+esc(p.musica)+'” · '+esc(p.artista)+'</div>'+
+          '<div class="meta">👤 '+pessoaHtml(p.responsavel,p.escala)+' · '+esc(p.matricula)+(p.setor?' · '+esc(p.setor):'')+(p.celular?' · '+esc(p.celular):'')+'</div></div>'+
+          '<div style="text-align:right">'+pill(p.status)+(p.notas.length?'<div class="small muted" style="margin-top:4px">média <b>'+fmt(p.media)+'</b> ('+p.notas.length+')</div>':'')+'</div></div>'+
+        (p.motivo&&p.status==="recusada"?'<div class="note bad" style="margin-top:10px">'+esc(p.motivo)+'</div>':'')+
+        '<details'+(p.status==="pendente"?' open':'')+'><summary>Ler a letra'+(p.fotos&&p.fotos.length?' · 📷 '+p.fotos.length+' foto(s)':'')+'</summary>'+letraHtml(p)+
+          (p.integrantes?'<div class="small" style="margin-top:8px"><b>Integrantes:</b> '+esc(p.integrantes).replace(/\n/g,", ")+'</div>':'')+'</details>'+
+        (p.status==="pendente"
+          ?'<div class="decide"><button class="btn ok" data-ap="'+p.id+'" data-a="aprovar">✔ Aprovar</button><button class="btn danger" data-ap="'+p.id+'" data-a="recusar">✕ Não aprovar</button></div><div class="mais"><button class="btn sm ghost exc" data-exc="'+p.id+'">🗑 Excluir</button></div>'
+          :'<div class="mais"><button class="btn sm ghost" data-ap="'+p.id+'" data-a="reabrir">Desfazer decisão</button><button class="btn sm ghost" data-ver="'+p.id+'">Notas e detalhes</button><button class="btn sm ghost exc" data-exc="'+p.id+'">🗑 Excluir</button></div>')+
+      '</article>'; }).join("")+'</div>'
+      :'<div class="vazio grande"><span class="vi">'+(FILTRO==="pendente"?'🎉':'🎤')+'</span><b>'+(FILTRO==="pendente"?'Tudo aprovado por enquanto':'Nenhuma paródia aqui ainda')+'</b>'+
+        (d.parodias.length?'':(d.situacao==="aberta"?'As inscrições estão abertas: divulgue o link na aba <b>🔗 Links e QR</b>.':'As inscrições estão fechadas. Para abrir, vá em <b>⚙️ Configuração</b>.'))+'</div>');
+  } else if(ABA==="ranking"){
+    var ap=d.parodias.filter(function(p){ return p.status==="aprovada"; }).sort(function(a,b){ return (b.media==null?-1:b.media)-(a.media==null?-1:a.media); });
+    var feitas=0, devidas=0; ap.forEach(function(p){ feitas+=p.notas.length; devidas+=p.notas.length+p.faltam.length; });
+    corpo='<div class="row" style="justify-content:space-between"><span class="ao-vivo">Ao vivo · atualiza sozinho</span>'+
+      '<span class="small muted">'+feitas+' de '+devidas+' notas dadas</span></div>'+
+      (ap.length?'<div class="card tbl"><table><thead><tr><th>#</th><th>Equipe</th><th>Média</th><th>Andamento</th><th>Falta votar</th></tr></thead><tbody>'+
+      ap.map(function(p,i){ var tot=p.notas.length+p.faltam.length, pc=tot?Math.round(100*p.notas.length/tot):0;
+        return '<tr><td class="pos">'+(p.media==null?'—':(i+1)+'º')+'</td><td><b>'+esc(p.equipe)+'</b><div class="small muted">“'+esc(p.musica)+'”</div></td><td class="total">'+fmt(p.media)+'</td>'+
+        '<td><div class="barra"><i style="width:'+pc+'%"></i></div><div class="small muted">'+p.notas.length+' de '+tot+'</div></td>'+
+        '<td class="small">'+(p.faltam.length?esc(p.faltam.join(", ")):'<span style="color:var(--ok);font-weight:700">Completo</span>')+'</td></tr>'; }).join("")+
+      '</tbody></table></div>'+
+      '<div class="card tbl"><table><thead><tr><th>Jurado</th><th>Avaliou</th><th>Falta</th></tr></thead><tbody>'+
+      jurOrdem(d.jurados).map(function(j){ return '<tr><td>'+pessoaHtml(j.nome,j.escala)+'</td><td>'+j.avaliou+' de '+j.deve+'</td><td>'+(j.deve-j.avaliou?'<b>'+(j.deve-j.avaliou)+'</b>':'<span style="color:var(--ok);font-weight:700">ok</span>')+'</td></tr>'; }).join("")+
+      '</tbody></table></div>'+
+      '<p class="small muted" style="margin:0">Média = média da soma das notas de cada jurado ('+d.criterios.length+' critérios de 0 a 10, máximo '+d.criterios.length*10+'). Clique em “Paródias” → Ver para as notas de cada jurado.</p>'+
+      '<div class="row"><button class="btn primary" id="tvrev">📺 Revelar resultado na TV</button><button class="btn" id="tvger">📺 Os 3 primeiros na TV</button><button class="btn" id="imp">Imprimir letras aprovadas</button></div>':'<div class="card pad muted">Aprove as paródias na aba “Paródias” para os jurados começarem a votar.</div>');
+    corpo+='<div class="card pad row" style="justify-content:space-between"><div><b>Equipes participantes</b><div class="small muted">Apresenta na TV, em ordem alfabética, cada equipe aprovada com a música e os integrantes (sem notas).</div></div><button class="btn primary" id="tvpar">📺 Participantes na TV</button></div>';
+    corpo+='<div class="card pad row" style="justify-content:space-between"><div><b>Ensaio da TV</b><div class="small muted">Mostra a revelação com nomes de exemplo, para testar a TV e o som antes do evento.</div></div><button class="btn" id="tvens">🎬 Ensaio (sem nomes)</button></div>';
+  } else if(ABA==="historico"){
+    var eds=d.edicoes||[];
+    corpo=(d.parodias.length?'<div class="card pad stack" style="border-color:var(--accent)"><h3 style="margin:0">🏁 Finalizar o concurso atual</h3>'+
+        '<p class="small muted" style="margin:0">Depois da premiação: guarda no histórico as <b>'+d.parodias.length+'</b> paródia(s), as notas de cada jurado, as médias, as letras e as fotos. '+
+        'As inscrições fecham e a lista fica limpa para o próximo concurso. Os jurados continuam cadastrados.</p>'+
+        '<div><button class="btn primary" id="fin">🏁 Finalizar e guardar no histórico</button></div></div>'
+      :'<div class="note info">Nenhum concurso em andamento. Para começar outro, abra as inscrições em <b>Configuração</b>.</div>')+
+      (eds.length?'<div class="stack">'+eds.map(function(e){
+        return '<div class="card pad row" style="justify-content:space-between;align-items:center"><div><b>'+esc(e.titulo)+'</b>'+
+          '<div class="small muted">Finalizado em '+esc(dataBr(e.finalizadoEm))+' · '+e.equipes+' paródia(s)</div>'+
+          (e.podio.length?'<div class="small" style="margin-top:4px">'+e.podio.map(function(n,i){ return ["🥇","🥈","🥉"][i]+' '+esc(n); }).join(" &nbsp; ")+'</div>':'')+'</div>'+
+          '<button class="btn sm" data-ed="'+e.id+'">Ver resultado</button></div>'; }).join("")+'</div>'
+        :'<div class="vazio">Nenhum concurso finalizado ainda.</div>');
+  } else if(ABA==="jurados"){
+    corpo='<div class="card pad stack"><p class="muted" style="margin:0">Os jurados entram em <b>'+esc(d.urlApp)+'jurados</b> com a matrícula e a mesma confirmação da urna.</p>'+
+      '<form id="fj" class="row" novalidate><label class="field" style="flex:1 1 200px"><span>Matrícula do jurado</span><input id="jm" inputmode="numeric"></label><button class="btn primary" id="ja">Incluir jurado</button></form><div id="errj"></div>'+
+      (d.jurados.length?'<div class="tbl"><table><tbody>'+jurOrdem(d.jurados).map(function(j){ return '<tr><td>'+esc(j.matricula)+'</td><td>'+pessoaHtml(j.nome,j.escala)+'</td><td style="text-align:right"><button class="btn sm danger" data-rm="'+esc(j.matricula)+'">Remover</button></td></tr>'; }).join("")+'</tbody></table></div>':'<p class="muted">Nenhum jurado ainda.</p>')+'</div>';
+  } else {
+    var c=d.cfg;
+    corpo='<form id="fc" class="card pad stack" novalidate>'+
+      '<label class="field"><span>Nome do concurso</span><input id="ct" maxlength="120" value="'+esc(c.titulo)+'"></label>'+
+      '<label class="field"><span>Tema</span><input id="ctema" maxlength="200" value="'+esc(c.tema)+'"></label>'+
+      '<div class="grid2"><label class="field"><span>Inscrições</span><select id="ci"><option value="sim"'+(c.inscricoes==="sim"?" selected":"")+'>Habilitadas</option><option value="nao"'+(c.inscricoes!=="sim"?" selected":"")+'>Desabilitadas</option></select></label>'+
+      '<label class="field"><span>Abrem em <span class="muted">(opcional)</span></span><input id="cini" type="datetime-local" value="'+esc(c.inicio)+'"></label>'+
+      '<label class="field"><span>Encerram em <span class="muted">(opcional)</span></span><input id="cfim" type="datetime-local" value="'+esc(c.fim)+'"></label></div>'+
+      '<label class="field"><span>Endereço dos links e QR Codes</span><input id="curl" maxlength="200" value="'+esc(c.urlPublica||"")+'" placeholder="https://parodia.redentorhub.com.br/"><small>Usado nos links, nos cartazes e no QR do check-in. Vazio = o endereço deste servidor.</small></label>'+
+      '<label class="field"><span>Critérios de nota (um por linha, até 6)</span><textarea id="ccr">'+esc(c.criterios.join("\n"))+'</textarea><small>Não mudam mais depois que algum jurado der nota.</small></label>'+
+      '<div id="errc"></div><div class="row end"><button class="btn primary" id="cs">Salvar</button></div></form>';
+  }
+  var cnt=contagem(d.parodias), nf=0, nd=0;
+  d.parodias.forEach(function(p){ if(p.status==="aprovada"){ nf+=p.notas.length; nd+=p.notas.length+p.faltam.length; } });
+  var linkJ=d.urlApp+(PAGE==="admin"?"admin":"jurados");   // no painel unificado o jurado entra pelo /admin
+  var sitTxt=d.situacao==="aberta"?"Inscrições abertas":(d.situacao==="antes"?"Inscrições ainda não abertas":"Inscrições encerradas");
+  var linksHtml='<div class="links">'+
+      '<div class="lk"><div class="top"><div class="mini" id="qi"></div><div style="min-width:0"><b>Inscrição das equipes</b><div class="url">'+esc(link)+'</div></div></div>'+
+        '<div class="row"><button class="btn sm" data-cp="'+esc(link)+'">Copiar link</button><button class="btn sm primary" id="pi">🖨️ Imprimir QR</button></div></div>'+
+      '<div class="lk"><div class="top"><div class="mini" id="qj"></div><div style="min-width:0"><b>Área dos jurados</b><div class="url">'+esc(linkJ)+'</div></div></div>'+
+        '<div class="row"><button class="btn sm" data-cp="'+esc(linkJ)+'">Copiar link</button><button class="btn sm primary" id="pj">🖨️ Credenciais dos jurados</button></div></div>'+
+      (PAGE==="admin"?'':'<div class="lk"><div class="top"><div class="ic">📋</div><div style="min-width:0"><b>Presença e sorteio</b><div class="url">'+esc(d.urlApp)+'presenca</div><div class="small muted">Check-in das palestras, telão do QR e brindes</div></div></div>'+
+        '<div class="row"><a class="btn sm primary" href="presenca">Abrir</a></div></div>')+
+    '</div>';
+  if(ABA==="links") corpo='<p class="muted" style="margin:0">Copie o link ou imprima o QR Code para divulgar. As credenciais saem uma por jurado, com o nome e o QR de acesso.</p>'+linksHtml;
+  app.innerHTML='<div class="stack">'+
+    '<header class="phead"><div class="pt"><span class="pic">🎤</span><div style="min-width:0"><div class="lbl">Comissão da CIPA</div><h2>'+esc(d.cfg.titulo)+'</h2>'+(d.cfg.tema?'<div class="tema">'+esc(d.cfg.tema)+'</div>':'')+'</div></div>'+
+      '<span class="st'+(d.situacao==="aberta"?' on':'')+'">'+sitTxt+'</span></header>'+
+    '<div class="stats">'+
+      '<div class="stat"><span class="si">📝</span><div><b>'+cnt.todas+'</b><span class="l">inscrições</span></div></div>'+
+      '<div class="stat'+(cnt.pendente?' alerta':'')+'" style="--c:#d29500"><span class="si">⏳</span><div><b>'+cnt.pendente+'</b><span class="l">aguardando aprovação</span></div></div>'+
+      '<div class="stat" style="--c:#1f8a5b"><span class="si">✅</span><div><b>'+cnt.aprovada+'</b><span class="l">aprovadas</span></div></div>'+
+      '<div class="stat"><span class="si">⚖️</span><div style="flex:1;min-width:0"><b>'+nf+'<small> / '+nd+'</small></b><span class="l">notas dos jurados</span><div class="pb"><i style="width:'+(nd?Math.round(100*nf/nd):0)+'%"></i></div></div></div>'+
+    '</div>'+
+    '<nav class="subnav" id="abas" aria-label="Seções do concurso">'+abas.map(function(a){ return '<button data-a="'+a[0]+'" aria-pressed="'+(ABA===a[0])+'">'+esc(a[1])+(a[2]!==undefined&&a[2]!==""?'<span class="n">'+a[2]+'</span>':'')+'</button>'; }).join("")+'</nav>'+
+    corpo+'</div>';
+  app.querySelectorAll("[data-cp]").forEach(function(b){ b.onclick=function(){ var l=b.dataset.cp; (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(function(){ toast("Link copiado."); },function(){ prompt("Copie o link:",l); }); }; });
+  carregar("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(function(){
+    [["#qi",link],["#qj",linkJ]].forEach(function(q){ var el=$(q[0]); if(el&&!el.firstChild) new QRCode(el,{text:q[1],width:256,height:256,correctLevel:QRCode.CorrectLevel.M}); });
+  }).catch(function(){});
+  if($("#pi")) $("#pi").onclick=function(){ imprimirCartaz("Concurso de Paródias da CIPA",d.cfg.tema||"Inscreva a sua equipe",link,
+    ["Aponte a câmera do celular para o QR Code","Digite a <b>matrícula</b> do responsável pela equipe","Digite os <b>3 primeiros números do CPF</b>","Preencha a equipe, a música e a letra da paródia"]); };
+  if($("#pj")) $("#pj").onclick=function(){ imprimirCredenciais(d,linkJ); };
+  app.querySelectorAll("#abas button").forEach(function(b){ b.onclick=function(){ ABA=b.dataset.a; telaAdmin(); }; });
+  var fin=$("#fin"); if(fin) fin.onclick=function(){
+    var t=prompt("Finalizar o concurso e guardar no histórico?\n\nAs "+d.parodias.length+" paródia(s) saem da lista atual e ficam guardadas no histórico, com as notas. As inscrições fecham.\n\nNome que vai ficar no histórico:",d.cfg.titulo+" "+new Date().getFullYear());
+    if(t===null) return;
+    if(!confirm("Confirmar: finalizar “"+t+"” agora?")) return;
+    busy(fin,true,"Guardando…");
+    api("parFinalizar",AT,t).then(function(x){ DADOS=x; telaAdmin(); toast("Concurso finalizado e guardado no histórico."); }).catch(function(e){ busy(fin,false); toast(e.message); }); };
+  app.querySelectorAll("[data-ed]").forEach(function(b){ b.onclick=function(){
+    busy(b,true,"Abrindo…"); api("parEdicao",AT,+b.dataset.ed).then(function(ed){ busy(b,false); verEdicao(ed); }).catch(function(e){ busy(b,false); toast(e.message); }); }; });
+  ligarFiltros(telaAdmin);
+  app.querySelectorAll("[data-ver]").forEach(function(b){ b.onclick=function(){ abrirAdmin(+b.dataset.ver); }; });
+  app.querySelectorAll("[data-exc]").forEach(function(b){ b.onclick=function(){
+    var id=+b.dataset.exc, p=d.parodias.find(function(x){ return x.id===id; }); if(!p) return;
+    if(!confirm("Excluir a paródia da equipe “"+p.equipe+"”?\n\nSai a inscrição, a letra, as fotos"+(p.notas.length?" e as "+p.notas.length+" nota(s) dos jurados":"")+". Isso não pode ser desfeito.")) return;
+    busy(b,true);
+    api("parExcluir",AT,id).then(function(x){ DADOS=x; telaAdmin(); toast("Paródia da equipe "+p.equipe+" excluída."); })
+      .catch(function(e){ busy(b,false); toast(e.message); });
+  }; });
+  app.querySelectorAll("[data-ap]").forEach(function(b){ b.onclick=function(){
+    var id=+b.dataset.ap, a=b.dataset.a, p=d.parodias.find(function(x){ return x.id===id; }), mot="";
+    if(a==="recusar"){ mot=prompt("Não aprovar a paródia da equipe “"+p.equipe+"”.\nMotivo (opcional, a equipe vê):",""); if(mot===null) return; }
+    if(a==="reabrir"&&!confirm(p.notas.length?"Desfazer a decisão? As "+p.notas.length+" nota(s) dos jurados serão apagadas.":"Voltar esta paródia para “aguardando”?")) return;
+    busy(b,true);
+    api("parValidar",AT,id,a,mot).then(function(x){ DADOS=x; telaAdmin(); toast(a==="aprovar"?"✔ "+p.equipe+" aprovada: já aparece para os jurados.":(a==="recusar"?"Paródia não aprovada.":"Voltou para aguardando.")); })
+      .catch(function(e){ busy(b,false); toast(e.message); });
+  }; });
+  var tvr=$("#tvrev"); if(tvr) tvr.onclick=function(){ telaoApuracao("revelar"); };
+  var tvg=$("#tvger"); if(tvg) tvg.onclick=function(){ telaoApuracao("geral"); };
+  var tve=$("#tvens"); if(tve) tve.onclick=function(){ telaoApuracao("revelar",true); };
+  var tvp=$("#tvpar"); if(tvp) tvp.onclick=function(){ telaoApuracao("participantes"); };
+  var imp=$("#imp"); if(imp) imp.onclick=function(){ imprimir(d.parodias.filter(function(p){ return p.status==="aprovada"; })); };
+  var fj=$("#fj"); if(fj){
+    fj.onsubmit=function(ev){ ev.preventDefault(); var b=$("#ja"); busy(b,true);
+      api("parJurado",AT,$("#jm").value.trim(),false).then(function(x){ DADOS=x; telaAdmin(); toast("Jurado incluído."); }).catch(function(e){ busy(b,false); erroEm($("#errj"),e.message); }); };
+    app.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick=function(){ if(!confirm("Remover este jurado? As notas que ele já deu continuam valendo.")) return;
+      api("parJurado",AT,b.dataset.rm,true).then(function(x){ DADOS=x; telaAdmin(); }).catch(function(e){ toast(e.message); }); }; });
+  }
+  agendarAoVivo();
+  var fc=$("#fc"); if(fc) fc.onsubmit=function(ev){ ev.preventDefault(); var b=$("#cs"); busy(b,true,"Salvando…");
+    api("parSaveCfg",AT,{titulo:$("#ct").value,tema:$("#ctema").value,inscricoes:$("#ci").value,inicio:$("#cini").value,fim:$("#cfim").value,urlPublica:$("#curl").value,criterios:$("#ccr").value.split("\n")})
+      .then(function(x){ DADOS=x; telaAdmin(); toast("Configuração salva."); }).catch(function(e){ busy(b,false); erroEm($("#errc"),e.message); }); };
+}
+/* apuração ao vivo: recarrega a cada 15 s (sem atrapalhar quem está com uma janela aberta ou digitando) */
+var VIVO;
+function agendarAoVivo(){
+  clearTimeout(VIVO);
+  if(ABA!=="ranking") return;   // na lista de paródias não recarrega, para não atrapalhar a leitura
+  VIVO=setTimeout(function(){
+    if(!AT||$("#dlg").innerHTML||document.hidden){ agendarAoVivo(); return; }
+    api("parAdmin",AT).then(function(x){ DADOS=x; telaAdmin(); }).catch(function(){ agendarAoVivo(); });
+  },15000);
+}
+/* resultado guardado no histórico: classificação, notas por jurado, imprimir e repetir a revelação na TV */
+function verEdicao(ed){
+  var rk=rankingFinal(ed.parodias), outras=ed.parodias.filter(function(p){ return p.status!=="aprovada"||p.media==null; });
+  dlg('<div class="dlgtop"><span class="lbl">📁 Histórico</span><button class="btn sm" id="fx" aria-label="Fechar">✕ Fechar</button></div>'+
+    '<div><h2 style="margin:0">'+esc(ed.titulo)+'</h2><div class="muted small">Finalizado em '+esc(dataBr(ed.finalizadoEm))+(ed.tema?' · '+esc(ed.tema):'')+' · máximo '+ed.criterios.length*10+' pontos</div></div>'+
+    (rk.length?'<div class="tbl"><table><thead><tr><th>#</th><th>Equipe</th><th>Média</th></tr></thead><tbody>'+rk.map(function(x){
+      return '<tr><td class="pos">'+x.pos+'º</td><td><b>'+esc(x.p.equipe)+'</b><div class="small muted">“'+esc(x.p.musica)+'” · '+pessoaHtml(x.p.responsavel,x.p.escala)+'</div>'+
+        '<details><summary class="small" style="cursor:pointer">Notas dos jurados ('+x.p.notas.length+')</summary><div class="small">'+x.p.notas.map(function(n){ return esc(n.jurado)+': '+n.notas.map(fmt).join(" · ")+' = <b>'+fmt(somaNota(n))+'</b>'; }).join("<br>")+'</div></details></td>'+
+        '<td class="total">'+fmt(x.p.media)+'</td></tr>'; }).join("")+'</tbody></table></div>':'<div class="vazio">Nenhuma paródia recebeu nota.</div>')+
+    (outras.length?'<p class="small muted" style="margin:0">Sem classificação: '+outras.map(function(p){ return esc(p.equipe)+' ('+esc((STATUS[p.status]||p.status).toLowerCase())+')'; }).join(", ")+'.</p>':'')+
+    '<div class="row"><button class="btn primary" id="edtv">📺 Revelar na TV de novo</button><button class="btn" id="edimp">🖨️ Imprimir resultado</button></div>');
+  $("#fx").onclick=fecharDlg;
+  $("#edtv").onclick=function(){ fecharDlg(); telaoApuracao("revelar",false,ed); };
+  $("#edimp").onclick=function(){
+    $("#impressao").innerHTML='<section class="folha"><img src="logo-redentor.png" alt="" style="height:16mm"><h2>'+esc(ed.titulo)+' · Resultado</h2><p style="font-size:10pt;color:#555">Finalizado em '+esc(dataBr(ed.finalizadoEm))+'</p>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:11pt"><thead><tr><th style="text-align:left">Posição</th><th style="text-align:left">Equipe</th><th style="text-align:left">Música</th><th style="text-align:right">Média</th></tr></thead><tbody>'+
+      rk.map(function(x){ return '<tr style="border-bottom:1px solid #ddd"><td>'+x.pos+'º</td><td><b>'+esc(x.p.equipe)+'</b><br><small>'+esc(integrantesDe(x.p).join(", "))+'</small></td><td>“'+esc(x.p.musica)+'”</td><td style="text-align:right">'+fmt(x.p.media)+'</td></tr>'; }).join("")+
+      '</tbody></table></section>';
+    setTimeout(function(){ window.print(); },200); };
+}
+/* ---------- telão da apuração ---------- */
+function rankingFinal(lista){
+  return (lista||DADOS.parodias).filter(function(p){ return p.status==="aprovada"&&p.media!=null; })
+    .sort(function(a,b){ return b.media-a.media||a.equipe.localeCompare(b.equipe); })
+    .map(function(p,i,l){ var pos=i+1; while(pos>1&&l[pos-2].media===p.media) pos--; return {p:p,pos:pos}; });   // empate = mesma posição
+}
+function integrantesDe(p){
+  var l=[p.responsavel].concat(String(p.integrantes||"").split(/\n|,|;/)).map(function(x){ return x.replace(/\s*[-–]?\s*\d{3,}\s*$/,"").trim(); }).filter(Boolean);
+  var vistos={}; return l.filter(function(x){ var k=x.toLowerCase(); if(vistos[k]) return false; vistos[k]=1; return true; }).slice(0,14);
+}
+/* ensaio: mesma animação com equipes de exemplo (não usa nenhuma nota real) */
+function rankingEnsaio(){
+  var mx=DADOS.criterios.length*10;
+  return [[1,"Nome da Equipe",.92],[2,"Nome da Equipe",.85],[3,"Nome da Equipe",.78]].map(function(x){
+    return {pos:x[0],p:{equipe:x[1],musica:"Música original",artista:"Artista",responsavel:"Integrante 1",integrantes:"Integrante 2, Integrante 3, Integrante 4",media:Math.round(mx*x[2]*2)/2}}; });
+}
+function telaoApuracao(modo,ensaio,ed){
+  var rk=ed?rankingFinal(ed.parodias):ensaio?rankingEnsaio():(modo==="participantes"?DADOS.parodias.filter(function(p){ return p.status==="aprovada"; })
+    .sort(function(a,b){ return a.equipe.localeCompare(b.equipe,"pt-BR",{sensitivity:"base"}); }).map(function(p){ return {p:p}; }):rankingFinal());
+  if(!rk.length){ toast(modo==="participantes"?"Ainda não há paródias aprovadas.":"Ainda não há paródias com nota dos jurados."); return; }
+  var max=(ed?ed.criterios:DADOS.criterios).length*10, tit=ed?ed.titulo:DADOS.cfg.titulo;
+  var el=document.createElement("div"); el.className="tv";
+  el.innerHTML='<div class="raios"></div><div class="tv-top"><span class="lg"><img src="logo-redentor.png" alt="Auto Viação Redentor"></span><span class="tt">'+(ensaio?'<span style="background:#d1293d;color:#fff;border-radius:999px;padding:.2em .7em;margin-right:.6em">ENSAIO</span>':'')+esc(tit)+'</span></div>'+
+    '<button class="t-sec tv-sair">✕ Sair</button><div class="palco" id="palco"></div><div class="tv-dica" id="dica"></div>';
+  // reaproveita o estilo do botão de sair do sorteio
+  el.querySelector(".tv-sair").style.cssText="font:inherit;font-weight:700;padding:10px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;cursor:pointer";
+  document.body.appendChild(el);
+  if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+  var palco=el.querySelector("#palco"), dica=el.querySelector("#dica");
+  function fechar(){ document.removeEventListener("keydown",tecla); el.remove(); if(window.speechSynthesis) speechSynthesis.cancel();
+    if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(function(){}); }
+  el.querySelector(".tv-sair").onclick=function(ev){ ev.stopPropagation(); fechar(); };
+
+  if(modo==="geral"){ geral(); el.onclick=null; document.addEventListener("keydown",tecla); return; }
+  if(modo==="participantes"){
+    var pass=[function(){ palco.innerHTML='<div class="abre"><h1>Equipes participantes</h1><p>'+esc(tit)+' · '+rk.length+' equipe'+(rk.length>1?'s':'')+'</p></div>';
+      dica.textContent="Avança sozinho · toque ou ESPAÇO para o próximo · ← volta · ESC sai"; falar("Conheça as equipes participantes!"); }];
+    rk.forEach(function(x,i){ pass.push(function(){ equipeTv(x.p,i); }); });
+    pass.push(mural);
+    var k=-1, auto=null;
+    function vaiP(dd){ var nk=Math.max(0,Math.min(pass.length-1,k+dd)); if(nk===k) return; k=nk; clearTimeout(auto); pass[k]();
+      if(k<pass.length-1) auto=setTimeout(function(){ vaiP(1); },k===0?5000:9000); }
+    var teclaP=function(ev){
+      if(ev.key==="Escape"){ clearTimeout(auto); document.removeEventListener("keydown",teclaP); fechar(); return; }
+      if(ev.key===" "||ev.key==="ArrowRight"||ev.key==="Enter"||ev.key==="PageDown"){ ev.preventDefault(); vaiP(1); }
+      if(ev.key==="ArrowLeft"||ev.key==="PageUp"){ ev.preventDefault(); vaiP(-1); }
+    };
+    document.addEventListener("keydown",teclaP);
+    el.querySelector(".tv-sair").onclick=function(ev){ ev.stopPropagation(); clearTimeout(auto); document.removeEventListener("keydown",teclaP); fechar(); };
+    el.onclick=function(){ vaiP(1); };
+    vaiP(1);
+    return;
+  }
+  function equipeTv(p,i){
+    var letras=Array.from(p.equipe).map(function(c,j){ return c===" "?" ":'<span class="l" style="animation-delay:'+(.25+j*.04).toFixed(2)+'s">'+esc(c)+'</span>'; }).join("");
+    var t0=.25+p.equipe.length*.04, ints=integrantesDe(p);
+    palco.innerHTML='<div class="abre" style="margin-bottom:2vh"><p style="font-size:clamp(1rem,2.2vw,1.8rem);opacity:.8">Equipe '+(i+1)+' de '+rk.length+'</p></div>'+
+      '<div class="equipe">'+letras+'</div>'+
+      '<div class="musica" style="animation-delay:'+(t0+.2).toFixed(2)+'s">🎵 Paródia de “'+esc(p.musica)+'” · '+esc(p.artista)+'</div>'+
+      '<div class="integ">'+ints.map(function(n,j){ return '<span style="animation-delay:'+(t0+.5+j*.12).toFixed(2)+'s">'+esc(n)+'</span>'; }).join("")+'</div>';
+    setTimeout(function(){ falar("Equipe "+p.equipe+"!"); },300);
+    dica.textContent=(i<rk.length-1?"Próxima: "+rk[i+1].p.equipe:"A seguir: todas as equipes")+" · ESC sai";
+  }
+  function mural(){
+    palco.innerHTML='<div class="abre" style="margin-bottom:3vh"><h1 style="font-size:clamp(1.8rem,4.4vw,3.8rem)">Boa sorte a todas as equipes!</h1></div>'+
+      '<div class="mural">'+rk.map(function(x,j){ return '<span style="animation-delay:'+(.2+j*.1).toFixed(2)+'s">'+esc(x.p.equipe)+'</span>'; }).join("")+'</div>';
+    setTimeout(confete,400+rk.length*100);
+    dica.textContent="ESC para sair";
+  }
+
+  // revelação: só os premiados — abertura → 3º, 2º, 1º com suspense → pódio (do 4º para baixo não aparece na TV)
+  var top=rk.filter(function(x){ return x.pos<=3; }).reverse();
+  var passos=[abertura];
+  top.forEach(function(x){ passos.push(function(){ suspense(x); }); passos.push(function(){ revela(x); }); });
+  passos.push(podio);
+  var n=-1;
+  function vai(d){ var k=Math.max(0,Math.min(passos.length-1,n+d)); if(k===n) return; n=k; el.classList.remove("ouro"); passos[n](); }
+  function tecla(ev){
+    if(ev.key==="Escape"){ fechar(); return; }
+    if(modo==="geral") return;
+    if(ev.key===" "||ev.key==="ArrowRight"||ev.key==="Enter"||ev.key==="PageDown"){ ev.preventDefault(); vai(1); }
+    if(ev.key==="ArrowLeft"||ev.key==="PageUp"){ ev.preventDefault(); vai(-1); }
+  }
+  document.addEventListener("keydown",tecla);
+  el.onclick=function(){ vai(1); };
+  vai(1);
+
+  function abertura(){
+    palco.innerHTML='<div class="abre"><h1>Resultado</h1><p>'+esc(tit)+' · os 3 primeiros colocados</p></div>';
+    dica.textContent="Toque na tela ou aperte ESPAÇO para revelar · ← volta · ESC sai";
+  }
+  function nomeLugar(pos){ return pos===1?"PRIMEIRO LUGAR":(pos===2?"SEGUNDO LUGAR":"TERCEIRO LUGAR"); }
+  function suspense(x){
+    palco.innerHTML='<div class="lugar '+(x.pos===1?'':x.pos===2?'prata':'bronze')+'">'+x.pos+'º<small>'+nomeLugar(x.pos)+'</small></div><div class="suspense" style="margin-top:4vh">E a equipe é…</div>';
+    dica.textContent="Toque para revelar";
+    falar((x.pos===1?"E o primeiro lugar":"Em "+(x.pos===2?"segundo":"terceiro")+" lugar")+"…");
+  }
+  function revela(x){
+    var p=x.p, letras=Array.from(p.equipe).map(function(c,i){ return c===" "?" ":'<span class="l" style="animation-delay:'+(.35+i*.045).toFixed(2)+'s">'+esc(c)+'</span>'; }).join("");
+    var t0=.35+p.equipe.length*.045, ints=integrantesDe(p);
+    palco.innerHTML='<div class="lugar '+(x.pos===1?'':x.pos===2?'prata':'bronze')+'" style="font-size:clamp(3rem,12vh,9rem)">'+x.pos+'º<small>'+nomeLugar(x.pos)+'</small></div>'+
+      '<div class="equipe">'+letras+'</div>'+
+      '<div class="musica" style="animation-delay:'+(t0+.2).toFixed(2)+'s">🎵 Paródia de “'+esc(p.musica)+'” · '+esc(p.artista)+'</div>'+
+      '<div class="integ">'+ints.map(function(n,i){ return '<span style="animation-delay:'+(t0+.6+i*.12).toFixed(2)+'s">'+esc(n)+'</span>'; }).join("")+'</div>'+
+      '<div class="nota" style="animation-delay:'+(t0+.9+ints.length*.12).toFixed(2)+'s"><span class="cnt">0</span><small>pontos</small></div>';
+    var cnt=palco.querySelector(".cnt"), alvo=p.media, ini=performance.now()+(t0+.9+ints.length*.12)*1000;
+    (function conta(t){ if(!document.body.contains(cnt)) return; var k=Math.max(0,Math.min(1,(t-ini)/1200)); cnt.textContent=fmt(alvo*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(conta); })(performance.now());
+    if(x.pos===1){ el.classList.add("ouro"); setTimeout(confete,600); setTimeout(confete,1800); }
+    else setTimeout(confete,700);
+    apito(true);
+    setTimeout(function(){ falar("Equipe "+p.equipe+"!"); },400);
+    dica.textContent=x.pos===1?"Toque para ver o pódio":"Toque para o próximo";
+  }
+  function podio(){
+    var por={}; top.forEach(function(x){ if(!por[x.pos]) por[x.pos]=x; });
+    function deg(pos,atraso){ var x=por[pos]; if(!x) return '<div class="deg p'+pos+'"></div>';
+      return '<div class="deg p'+pos+'" style="animation-delay:'+atraso+'s"><div class="eq">'+esc(x.p.equipe)+'</div><div class="pt">'+fmt(x.p.media)+' pontos</div>'+
+        '<div class="bloco" style="animation-delay:'+(atraso+.1)+'s">'+pos+'º</div></div>'; }
+    palco.innerHTML='<div class="abre" style="margin-bottom:4vh"><h1 style="font-size:clamp(2rem,5vw,4.4rem)">🏆 Campeões</h1></div><div class="podio">'+deg(2,.5)+deg(1,1)+deg(3,0)+'</div>';
+    el.classList.add("ouro"); setTimeout(confete,1300);
+    dica.textContent="Parabéns a todas as equipes! · ESC para sair";
+  }
+  function geral(){
+    var lista=rk.filter(function(x){ return x.pos<=3; });   // na TV só os premiados (3 primeiros)
+    palco.innerHTML='<div class="abre" style="margin-bottom:3vh"><h1 style="font-size:clamp(1.8rem,4.4vw,3.8rem)">Os 3 primeiros colocados</h1></div><div class="geral">'+lista.map(function(x,i){
+      return '<div class="gl'+(x.pos===1?' t1':'')+'" style="animation-delay:'+(.25+i*.14).toFixed(2)+'s"><div class="ps">'+x.pos+'º</div><b>'+esc(x.p.equipe)+'</b>'+
+        '<div class="bar"><i data-w="'+Math.round(100*x.p.media/max)+'"></i></div><div class="pt">'+fmt(x.p.media)+'</div></div>'; }).join("")+'</div>';
+    dica.textContent="Máximo "+max+" pontos · ESC para sair";
+    lista.forEach(function(x,i){ setTimeout(function(){ var b=palco.querySelectorAll(".bar i")[i]; if(b) b.style.width=b.dataset.w+"%"; },450+i*140); });
+    setTimeout(confete,450+lista.length*140+600);
+  }
+}
+function abrirAdmin(id){
+  var p=DADOS.parodias.find(function(x){ return x.id===id; }); if(!p) return;
+  var crit=DADOS.criterios;
+  dlg(detalhe(p)+
+    (p.notas.length?'<div class="tbl"><table><thead><tr><th>Jurado</th>'+crit.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join("")+'<th>Total</th></tr></thead><tbody>'+
+      p.notas.map(function(n){ return '<tr><td>'+esc(n.jurado)+(n.comentario?'<div class="small muted">'+esc(n.comentario)+'</div>':'')+'</td>'+n.notas.map(function(v){ return '<td>'+fmt(v)+'</td>'; }).join("")+'<td><b>'+fmt(somaNota(n))+'</b></td></tr>'; }).join("")+
+      '</tbody></table></div>':'')+
+    '<div class="stack" style="border-top:1px solid var(--line);padding-top:16px"><div class="lbl">Decisão da comissão</div>'+
+      (p.status!=="aprovada"?'<label class="field"><span>Motivo, se não aprovar <span class="muted">(opcional, a equipe vê)</span></span><textarea id="mot" maxlength="400" style="min-height:60px">'+esc(p.motivo)+'</textarea></label>':'')+
+      '<div class="row">'+
+        (p.status!=="aprovada"?'<button class="btn ok" data-a="aprovar">Aprovar</button>':'')+
+        (p.status!=="recusada"?'<button class="btn danger" data-a="recusar">Não aprovar</button>':'')+
+        (p.status!=="pendente"?'<button class="btn ghost" data-a="reabrir">Voltar para “aguardando”</button>':'')+
+      '</div><div id="errv"></div></div>'+
+    '<div class="row end"><button class="btn sm ghost" id="del">Excluir inscrição</button></div>');
+  $("#fx").onclick=fecharDlg;
+  $("#dlg").querySelectorAll("[data-a]").forEach(function(b){ b.onclick=function(){
+    var a=b.dataset.a;
+    if(a!=="aprovar"&&p.notas.length&&!confirm("Os jurados já deram "+p.notas.length+" nota(s) a esta paródia. Elas serão apagadas. Continuar?")) return;
+    busy(b,true);
+    api("parValidar",AT,id,a,$("#mot")?$("#mot").value:"").then(function(x){ DADOS=x; fecharDlg(); telaAdmin(); toast(a==="aprovar"?"Aprovada: já aparece para os jurados.":(a==="recusar"?"Paródia não aprovada.":"Voltou para aguardando.")); })
+      .catch(function(e){ busy(b,false); erroEm($("#errv"),e.message); });
+  }; });
+  $("#del").onclick=function(){ if(!confirm("Excluir a inscrição da equipe "+p.equipe+"? Isso não pode ser desfeito.")) return;
+    api("parExcluir",AT,id).then(function(x){ DADOS=x; fecharDlg(); telaAdmin(); toast("Inscrição excluída."); }).catch(function(e){ toast(e.message); }); };
+}
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") fecharDlg(); });
+
+/* =================== presença e sorteio =================== */
+function carregar(src){ return new Promise(function(ok,ko){ var x=document.createElement("script"); x.src=src; x.onload=ok; x.onerror=function(){ ko(new Error("Não foi possível carregar o leitor. Verifique a internet.")); }; document.head.appendChild(x); }); }
+
+/* colaborador: mostra o QR para a comissão ler no evento */
+function telaQr(){
+  quem("");
+  app.innerHTML='<div class="narrow"><div class="card pad stack" id="caixa"></div></div>';
+  doisPassos($("#caixa"),'<div><h2>Meu QR de presença</h2><p class="muted" style="margin:6px 0 0">Mostre o QR para a comissão da CIPA na entrada do evento.</p></div>',"Mostrar meu QR",function(m,c){
+    return api("preQr",m,c).then(function(r){
+      $("#caixa").innerHTML='<div class="hero"><div class="lbl">Presença · CIPA</div><h2>'+esc(r.nome)+'</h2><div class="muted">Matrícula '+esc(r.matricula)+'</div></div>'+
+        '<div class="qrbox" id="qr"></div><p class="small muted" style="text-align:center;margin:0">Aumente o brilho da tela. Dá para tirar um print e mostrar depois.</p>';
+      return carregar("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(function(){
+        new QRCode($("#qr"),{text:r.codigo,width:512,height:512,correctLevel:QRCode.CorrectLevel.M});
+      });
+    });
+  });
+}
+
+/* colaborador leu o QR da mesa: confirma a presença com matrícula + CPF */
+function confete(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var c=document.createElement("canvas"); c.id="confete"; document.body.appendChild(c);
+  var x=c.getContext("2d"), W=c.width=innerWidth, H=c.height=innerHeight, cores=["#3e4095","#d29500","#ffd76a","#16203a","#ffffff","#6f73d6"];
+  var ps=[]; for(var i=0;i<140;i++) ps.push({x:W/2+(Math.random()-.5)*80,y:H*.38,vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cores[i%cores.length]});
+  var t0=performance.now();
+  (function quadro(t){
+    x.clearRect(0,0,W,H);
+    ps.forEach(function(p){ p.vy+=.38; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.a+=p.va;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); x.restore(); });
+    if(t-t0<3200) requestAnimationFrame(quadro); else c.remove();
+  })(t0);
+}
+function telaCheckin(){
+  quem("");
+  document.documentElement.classList.add("redentor");
+  $('meta[name="theme-color"]').setAttribute("content","#16203a");
+  app.innerHTML='<div class="narrow"><div class="card pad stack entra" id="caixa"><div class="loading">Carregando…</div></div></div>';
+  var logo='<div class="ci-logo"><span><img src="logo-redentor.png" alt="Auto Viação Redentor"></span></div>';
+  api("preEventoInfo",window.__TOK__||"").then(function(ev){
+    if(!ev.aberto){ $("#caixa").innerHTML=logo+'<div class="ci-ev"><h2>'+esc(ev.nome)+'</h2></div><div class="note warn">O check-in deste evento está encerrado. Procure a comissão da CIPA.</div>'; return; }
+    doisPassos($("#caixa"),logo+'<div class="ci-ev"><div class="lbl">Check-in · CIPA</div><h2 style="margin-top:4px">'+esc(ev.nome)+'</h2></div>',"Confirmar presença",function(m,c){
+      return api("preCheckin",window.__TOK__,m,c).then(function(r){
+        var cx=$("#caixa"); cx.classList.remove("entra"); void cx.offsetWidth; cx.classList.add("entra");
+        cx.innerHTML=logo+'<div class="hero"><svg class="ok-anim" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M30 52 l14 14 l27 -30"/></svg>'+
+          '<h2 style="margin-top:12px">'+(r.novo?'Presença confirmada!':'Você já estava na lista!')+'</h2>'+
+          '<p class="ci-nome">'+esc(r.nome)+'</p><p class="muted" style="margin:4px 0 0">'+esc(r.evento)+'</p>'+
+          '<div class="ci-sorte">🎁 Você já está <b>concorrendo aos brindes</b>. Boa sorte!</div></div>'+
+          '<button class="btn primary" id="ciNovo" style="width:100%;min-height:52px;margin-top:4px">➕ Fazer o check-in de outra pessoa</button>'+
+          '<p class="small muted" style="text-align:center;margin:0">Ajudando um colega? Toque acima e digite a matrícula dele.</p>';
+        $("#ciNovo").onclick=function(){ window.scrollTo(0,0); telaCheckin(); };   // volta para o passo 1, no mesmo evento
+        if(navigator.vibrate) navigator.vibrate([60,40,120]);
+        if(r.novo) setTimeout(confete,350);
+      });
+    });
+  }).catch(function(e){ $("#caixa").innerHTML=logo+'<div class="note bad">'+esc(e.message)+'</div>'; });
+}
+
+/* comissão */
+var PRE=null, CAM=null, ULT={t:"",em:0}, HIST=false, EST={ordem:"qtd",zeros:false};
+function carregarPresenca(ev){ return api("preDados",AT,ev||(PRE&&PRE.evento)||null).then(function(d){ PRE=d; telaPresenca(); })
+  .catch(function(e){ store("par_adm",null); AT=null; toast(e.message); telaLoginJuri("comissao"); }); }
+function evAtual(){ return PRE.eventos.find(function(e){ return e.id===PRE.evento; })||null; }
+
+function telaPresenca(){
+  pararCamera();
+  document.documentElement.classList.add("redentor");
+  var d=PRE, ev=evAtual();
+  quem('<span>Comissão</span><button class="btn sm" id="sair">Sair</button>');
+  $("#sair").onclick=sair;
+  var hist=!!(ev&&ev.arquivado)||HIST, nArq=d.eventos.filter(function(e){ return e.arquivado; }).length;
+  var barra='<div class="evbar" role="group" aria-label="Eventos">'+
+    (PAGE==="admin"&&!hist?'<button class="extra" id="inicio">🏠 Início<small>todos os eventos</small></button>':'')+
+    (hist?'<button class="extra" id="ativos">← Eventos ativos<small>voltar</small></button>':'<button class="novo" id="novo">+ Novo evento</button>')+
+    d.eventos.filter(function(e){ return !!e.arquivado===hist; }).reverse().map(function(e){
+      return '<button data-ev="'+e.id+'" aria-pressed="'+(e.id===d.evento)+'">'+esc(e.nome)+'<small>'+e.presentes+' presente(s)'+(e.arquivado?' · arquivado':(e.aberto?' · aberto':''))+'</small></button>'; }).join("")+
+    (hist?'':(nArq?'<button class="extra" id="hist">📁 Histórico<small>'+nArq+' evento(s) encerrado(s)</small></button>':''))+
+    (ev?'<button class="extra'+((d.pendentes||[]).length?' alerta':'')+'" id="irpend">📦 Brindes a entregar<small>'+((d.pendentes||[]).length?(d.pendentes.length+' ausente(s) para entregar'):'ninguém pendente')+'</small></button>':'')+
+    '<button class="extra" id="estat">📊 Estatísticas<small>participação por setor</small></button></div>';
+  if(!ev&&!hist){
+    var ativos=d.eventos.filter(function(e){ return !e.arquivado; }), np=(d.pendentes||[]).length;
+    app.innerHTML='<div class="stack">'+
+      '<header class="phead"><div class="pt"><span class="pic">📋</span><div style="min-width:0"><div class="lbl">Presença e sorteio</div><h2>Eventos da CIPA</h2>'+
+        '<div class="tema">Um evento para cada palestra, com QR de check-in e sorteio de brindes</div></div></div></header>'+
+      '<button class="novoev" id="novo2"><span class="i">＋</span><span><b>Novo evento</b><small>Ex.: “SIPAT – Palestra Trânsito Seguro”. Ganha o QR do telão e da mesa na hora.</small></span></button>'+
+      '<div class="cab"><h3 style="margin:0">Eventos ativos <span class="n">'+ativos.length+'</span></h3></div>'+
+      (ativos.length?'<div class="evcards">'+ativos.map(function(e){
+        return '<button class="evcard" data-ev="'+e.id+'"><span class="st'+(e.aberto?' on':'')+'">'+(e.aberto?'Check-in aberto':'Check-in encerrado')+'</span>'+
+          '<b>'+esc(e.nome)+'</b><small>Criado em '+esc(dataBr(e.criado))+'</small><span class="nums"><span>🙋 <b>'+e.presentes+'</b> presentes</span><span>🏆 <b>'+e.sorteados+'</b> sorteados</span></span></button>'; }).join("")+'</div>'
+        :'<div class="vazio">Nenhum evento ativo. Crie o primeiro acima.</div>')+
+      '<div class="acts">'+
+        '<button class="act'+(np?' ouro':'')+'" id="irpend2"><span class="i">📦</span><b>Brindes a entregar</b><small>'+(np?np+' ausente(s) para entregar':'Ninguém pendente')+'</small></button>'+
+        '<button class="act" id="estat2"><span class="i">📊</span><b>Estatísticas</b><small>Participação por setor</small></button>'+
+        '<button class="act" id="hist2"'+(nArq?'':' disabled')+'><span class="i">📁</span><b>Histórico</b><small>'+(nArq?nArq+' evento(s) encerrado(s)':'Nenhum evento encerrado')+'</small></button>'+
+      '</div></div>';
+    $("#novo2").onclick=novoEvento;
+    app.querySelectorAll("[data-ev]").forEach(function(b){ b.onclick=function(){ carregarPresenca(+b.dataset.ev); }; });
+    $("#estat2").onclick=function(){ telaEstat(null); };
+    $("#hist2").onclick=function(){ var a=PRE.eventos.find(function(e){ return e.arquivado; }); HIST=true; if(a) carregarPresenca(a.id); };
+    $("#irpend2").onclick=function(){ var a=ativos[0]||PRE.eventos[0]; if(!a){ toast("Ainda não há eventos."); return; }
+      carregarPresenca(a.id).then(function(){ setTimeout(function(){ var c=$("#pend"); if(c){ c.scrollIntoView({behavior:"smooth",block:"start"}); c.classList.add("destaca"); } },200); }); };
+    return;
+  }
+  if(!ev){ PRE.evento=null; HIST=false; return telaPresenca(); }
+  var conc=d.presentes.length-d.sorteios.length;
+  app.innerHTML='<div class="stack">'+barra+
+    '<header class="phead"><div class="pt"><span class="pic">📋</span><div style="min-width:0"><div class="lbl">Presença e sorteio · evento</div><h2>'+esc(ev.nome)+'</h2>'+
+        '<div class="tema">Criado em '+esc(dataBr(ev.criado))+'</div></div></div>'+
+      '<span class="st'+(ev.arquivado?' arq':(ev.aberto?' on':''))+'">'+(ev.arquivado?'📁 No histórico':(ev.aberto?'Check-in aberto':'Check-in encerrado'))+'</span></header>'+
+    '<div class="stats">'+
+      '<div class="stat" id="k1"><span class="si">🙋</span><div><b id="cont">'+d.presentes.length+'</b><span class="l">presentes</span></div></div>'+
+      '<div class="stat" style="--c:#d29500"><span class="si">🏆</span><div><b>'+d.sorteios.length+'</b><span class="l">ganhadores</span></div></div>'+
+      '<div class="stat" style="--c:#1f8a5b"><span class="si">🎟️</span><div><b id="kconc">'+Math.max(0,conc)+'</b><span class="l">concorrendo</span></div></div>'+
+      '<div class="stat'+((d.pendentes||[]).length?' alerta':'')+'" style="--c:#d29500"><span class="si">📦</span><div><b>'+(d.pendentes||[]).length+'</b><span class="l">brindes a entregar</span></div></div>'+
+    '</div>'+
+    (ev.arquivado?'<div class="arq"><div><b>📁 Evento encerrado e guardado no histórico</b><div class="small muted">Desde '+esc(dataBr(ev.arquivadoEm))+'. A lista de presença e os ganhadores ficam guardados; o check-in não abre mais.</div></div>'+
+      '<div class="row"><button class="btn" id="estev">📊 Estatística deste evento</button><button class="btn ghost" id="desarq">Tirar do histórico</button></div></div>':
+    '<div class="acts">'+
+      '<button class="act prim" id="telq"><span class="i">📺</span><b>Telão do QR</b><small>Mostrar no início da palestra</small></button>'+
+      '<button class="act ouro" id="sb"><span class="i">🎁</span><b>Sortear brinde</b><small>Em tela cheia, com voz</small></button>'+
+      '<button class="act" id="qrm"><span class="i">🖨️</span><b>Cartaz da mesa</b><small>QR para imprimir e colar</small></button>'+
+      '<button class="act'+(ev.aberto?' fecha':'')+'" id="abre"><span class="i">'+(ev.aberto?'🔒':'🔓')+'</span><b>'+(ev.aberto?'Encerrar check-in':'Reabrir check-in')+'</b><small>'+(ev.aberto?'Quando a palestra acabar':'Liberar o QR de novo')+'</small></button>'+
+    '</div>')+
+    '<div class="cols">'+
+      '<div class="card pad stack"><div class="cab"><h3>Lista de presença <span class="n" id="ncont">'+d.presentes.length+'</span></h3>'+
+        '<div class="row"><span class="ao-vivo">ao vivo</span><button class="btn sm" id="csv">Baixar planilha</button></div></div>'+
+        (d.presentes.length?'<input id="busca" class="busca" placeholder="Buscar nome ou matrícula">'+
+          '<div class="tbl pres"><table><tbody id="lp">'+linhasPres(d.presentes)+'</tbody></table></div>'
+          :'<div class="vazio" id="lpvazio">Ninguém fez check-in ainda. Abra o <b>Telão do QR</b> para o pessoal começar.</div>')+
+      '</div>'+
+      '<div class="stack">'+
+        '<div class="card pad stack"><div class="cab"><h3>🏆 Ganhadores</h3>'+(d.sorteios.length?'<span class="n">'+d.sorteios.length+'</span>':'')+'</div>'+
+          (d.sorteios.length?'<p class="small muted" style="margin:0">Ao sortear o próximo, o anterior fica como <b>entregue</b>. Se a pessoa já foi embora, toque em <b>Ausente</b>: ela vai para a lista de entregar depois.</p>'+
+            '<div class="gan">'+d.sorteios.map(function(x,i){
+            var bts=x.status==="sorteado"?'<button class="btn sm ok" data-st="entregue" data-id="'+x.id+'">Entregue</button><button class="btn sm warn" data-st="pendente" data-id="'+x.id+'">Ausente</button>'
+              :x.status==="pendente"?'<button class="btn sm ok" data-st="entregue" data-id="'+x.id+'">Entregue</button>'
+              :'<button class="btn sm ghost" data-st="pendente" data-id="'+x.id+'" title="A pessoa não estava: entregar depois do evento">Ausente</button>';
+            return '<div class="g '+esc(x.status)+'"><span class="pos">'+(i+1)+'º</span><div><b>'+esc(x.nome)+'</b> '+sitHtml(x.status,x)+'<div class="small muted">'+esc(x.brinde||"Brinde")+' · '+esc(x.matricula)+'</div></div>'+
+              '<div class="bts">'+bts+'</div></div>'; }).join("")+'</div>'
+            :'<div class="vazio">Nenhum sorteio ainda.</div>')+
+        '</div>'+
+        cardPendentes(d.pendentes||[],d.recebidos||[])+
+        (ev.arquivado?'':'<div class="card pad stack"><h3>Marcar na mão</h3>'+
+          '<p class="small muted" style="margin:0">Para quem está sem celular: digite a matrícula ou leia o QR do colaborador.</p>'+
+          '<form id="fm" class="row" novalidate><input id="mm" class="busca" style="flex:1 1 140px;width:auto" inputmode="numeric" autocomplete="off" placeholder="Matrícula"><button class="btn primary" id="mb">Marcar</button></form>'+
+          '<div id="leitura"></div>'+
+          '<button class="btn" id="cam">📷 Ler QR do colaborador</button>'+
+          '<div id="camarea" hidden><div class="camera"><video id="vid" playsinline muted></video><div class="mira"></div></div>'+
+            '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="camfecha">Fechar câmera</button></div></div>'+
+        '</div>')+
+      '</div>'+
+    '</div>'+
+    '<div class="row" style="justify-content:space-between"><a class="btn sm" href="jurados">← Painel da comissão (todos os links)</a><div class="row">'+
+      (ev.arquivado?'':'<button class="btn sm" id="arqev">📁 Encerrar e guardar no histórico</button>')+
+      '<button class="btn sm ghost" style="color:var(--bad)" id="delev">Excluir este evento</button></div></div>'+
+  '</div>';
+  ligarTopo();
+  ligarStatus();
+  ligarLista();
+  $("#csv").onclick=function(){ baixarCsv(ev); };
+  $("#delev").onclick=function(){ if(!confirm("Excluir o evento “"+ev.nome+"” com a lista de presença ("+d.presentes.length+") e os sorteios? Isso não pode ser desfeito.")) return;
+    api("preExcluirEvento",AT,ev.id).then(function(x){ PRE=x; HIST=false; telaPresenca(); toast("Evento excluído."); }).catch(function(e){ toast(e.message); }); };
+  if(ev.arquivado){
+    $("#estev").onclick=function(){ telaEstat(ev.id); };
+    $("#desarq").onclick=function(){ api("preArquivar",AT,ev.id,false).then(function(x){ PRE=x; HIST=false; telaPresenca(); toast("Evento de volta aos ativos (check-in continua encerrado)."); }).catch(function(e){ toast(e.message); }); };
+    return;
+  }
+  $("#arqev").onclick=function(){
+    if(!confirm("Encerrar o evento “"+ev.nome+"” e guardar no histórico?\n\nO check-in fecha e o evento sai da barra de cima. A lista de presença ("+d.presentes.length+") e os ganhadores ficam guardados em 📁 Histórico.")) return;
+    api("preArquivar",AT,ev.id,true).then(function(x){ PRE=x; HIST=false; var a=PRE.eventos.find(function(e){ return !e.arquivado; });
+      if(a) carregarPresenca(a.id); else { PRE.evento=null; telaPresenca(); } toast("Evento encerrado e guardado no histórico."); }).catch(function(e){ toast(e.message); }); };
+  $("#cam").onclick=abrirCamera;
+  $("#camfecha").onclick=pararCamera;
+  $("#fm").onsubmit=function(e2){ e2.preventDefault(); var v=$("#mm").value.trim(); if(!v) return; marcar(v); $("#mm").value=""; };
+  $("#sb").onclick=function(){ abrirTelao(""); };
+  $("#qrm").onclick=function(){ qrMesa(ev); };
+  $("#telq").onclick=function(){ telaoQr(ev); };
+  $("#abre").onclick=function(){ api("preAbrir",AT,ev.id,!ev.aberto).then(function(x){ PRE=x; telaPresenca(); toast(ev.aberto?"Check-in encerrado.":"Check-in reaberto."); }).catch(function(e){ toast(e.message); }); };
+  vivoPresenca();
+}
+/* situação do brinde de cada ganhador */
+function sitHtml(s,x){ return s==="entregue"?'<span class="sit entregue">✓ '+(x&&x.ausente?'Recebeu depois':'Entregue')+(x&&x.ausente&&x.entregue_em?' · '+esc(dataBr(x.entregue_em)):'')+'</span>':s==="pendente"?'<span class="sit pendente">Ausente · entregar depois</span>':'<span class="sit sorteado">Acabou de sair</span>'; }
+function cardPendentes(l,rec){
+  return '<div class="card pad stack" id="pend"><div class="cab"><h3>📦 Brindes a entregar</h3>'+(l.length?'<span class="n">'+l.length+'</span>':'')+'</div>'+
+    (l.length?'<p class="small muted" style="margin:0">Ganhadores que não estavam na hora (de todos os eventos). Quando a pessoa receber, toque em <b>Entregue</b>.</p>'+
+      '<div class="gan">'+l.map(function(x){
+        return '<div class="g pendente"><div><b>'+esc(x.nome)+'</b><div class="small muted">'+esc(x.brinde||"Brinde")+' · Matrícula '+esc(x.matricula)+(x.setor?' · '+esc(x.setor):'')+'</div>'+
+          '<div class="small muted">'+esc(x.evento)+' · '+dataBr(x.em)+'</div></div>'+
+          '<div class="bts"><button class="btn sm ok" data-st="entregue" data-id="'+x.id+'">Entregue</button></div></div>'; }).join("")+'</div>'
+      :'<div class="vazio">Nenhum brinde pendente. 👍</div>')+
+    (rec&&rec.length?'<details><summary class="small" style="cursor:pointer"><b>✓ Já receberam depois ('+rec.length+')</b></summary><div class="gan" style="margin-top:8px">'+rec.map(function(x){
+        return '<div class="g"><div><b>'+esc(x.nome)+'</b> <span class="sit entregue">✓ Recebeu</span><div class="small muted">'+esc(x.brinde||"Brinde")+' · Matrícula '+esc(x.matricula)+' · '+esc(x.evento)+'</div>'+
+          '<div class="small muted">Recebeu em <b>'+esc(dataBr(x.entregue_em))+'</b></div></div></div>'; }).join("")+'</div></details>':'')+
+    (l.length||(rec&&rec.length)?'<div><button class="btn sm" id="csvp">Baixar planilha dos brindes (a entregar e recebidos)</button></div>':'')+'</div>';
+}
+function ligarStatus(){
+  app.querySelectorAll("[data-st]").forEach(function(b){ b.onclick=function(){
+    var st=b.dataset.st, pend=(PRE.pendentes||[]).find(function(x){ return x.id===+b.dataset.id; });
+    if(st==="entregue"&&pend&&!confirm("Confirmar que "+pend.nome+" recebeu o brinde"+(pend.brinde?" “"+pend.brinde+"”":"")+"?")) return;
+    b.disabled=true;
+    api("preStatus",AT,+b.dataset.id,st,PRE.evento).then(function(x){ PRE=x;
+      telaPresenca(); toast(st==="entregue"?(pend?"Registrado: "+pend.nome+" recebeu o brinde.":"Marcado como entregue."):"Registrado como ausente: fica na lista de brindes a entregar."); })
+    .catch(function(e){ b.disabled=false; toast(e.message); }); }; });
+  var c=$("#csvp"); if(c) c.onclick=function(){
+    var l=[["Matrícula","Nome","Setor","Brinde","Evento","Sorteado em","Situação","Recebeu em"]].concat((PRE.pendentes||[]).map(function(x){ return [x.matricula,x.nome,x.setor||"",x.brinde||"",x.evento,dataBr(x.em),"Ausente · entregar",""]; }))
+      .concat((PRE.recebidos||[]).map(function(x){ return [x.matricula,x.nome,x.setor||"",x.brinde||"",x.evento,dataBr(x.em),"Recebeu depois",dataBr(x.entregue_em)]; }));
+    var csv="\ufeff"+l.map(function(r){ return r.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(";"); }).join("\r\n");
+    var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="brindes a entregar.csv"; a.click(); };
+}
+/* lista ao vivo: a cada 8 s, sem atrapalhar quem está digitando, com a câmera aberta ou numa janela */
+var VIVOP;
+function vivoPresenca(){
+  clearTimeout(VIVOP);
+  VIVOP=setTimeout(function(){
+    if((PAGE!=="presenca"&&!(PAGE==="admin"&&SECAO==="presenca"))||!AT||!PRE||!PRE.evento||$("#graf")) return;
+    var ocupado=CAM||$("#dlg").innerHTML||$(".telao")||document.hidden||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    if(ocupado){ vivoPresenca(); return; }
+    var antes=PRE.presentes.length, ids={}; PRE.presentes.forEach(function(x){ ids[x.matricula]=1; });
+    api("preDados",AT,PRE.evento).then(function(x){
+      PRE=x;
+      if(x.presentes.length!==antes){ telaPresenca();
+        x.presentes.forEach(function(p){ if(!ids[p.matricula]){ var b=app.querySelector('[data-tira="'+p.matricula+'"]'); if(b) b.closest("tr").classList.add("novo"); } });
+        var k=$("#k1"); if(k&&x.presentes.length>antes) k.classList.add("sobe");
+      } else vivoPresenca();
+    }).catch(function(){ vivoPresenca(); });
+  },8000);
+}
+/* estatística de participação por setor (pessoas diferentes que fizeram check-in × colaboradores do setor) */
+function telaEstat(evId){
+  pararCamera(); clearTimeout(VIVOP);
+  app.innerHTML='<div class="loading">Calculando…</div>';
+  api("preEstat",AT,evId,EST.por||"setor").then(function(r){
+    EST.r=r; EST.abertos={};
+    var CG=r.por==="cargo", G=CG?"cargo":"lotação", GS=CG?"cargos":"lotações", SUB=CG?"Lotação":"Cargo";
+    var pct=function(a,b){ return b?Math.round(1000*a/b)/10:0; };
+    var com=r.setores.filter(function(x){ return x.participantes>0; }).length;
+    var opts='<option value="">Todos os eventos</option>'+r.eventos.map(function(e){ return '<option value="'+e.id+'"'+(e.id===r.evento?' selected':'')+'>'+esc(e.nome)+(e.arquivado?' (histórico)':'')+' · '+e.presentes+'</option>'; }).join("");
+    app.innerHTML='<div class="stack">'+
+      '<div class="row" style="justify-content:space-between"><button class="btn sm" id="volta">← Voltar à presença</button>'+
+        '<div class="row"><button class="btn sm" id="ecsv">Baixar planilha</button><button class="btn sm" id="eimp">🖨️ Imprimir</button></div></div>'+
+      '<header class="phead"><div class="pt"><span class="pic">📊</span><div style="min-width:0"><div class="lbl">Participação no check-in da CIPA</div><h2>'+esc(r.eventoNome)+'</h2>'+
+        '<div class="tema">Participação por '+G+'</div></div></div></header>'+
+      '<div class="stats">'+
+        '<div class="stat"><span class="si">🙋</span><div><b>'+r.participantes+'</b><span class="l">pessoas participaram</span></div></div>'+
+        '<div class="stat" style="--c:#1f8a5b"><span class="si">📈</span><div style="flex:1;min-width:0"><b>'+String(pct(r.participantes,r.colaboradores)).replace(".",",")+'%</b><span class="l">dos '+r.colaboradores+' colaboradores</span>'+
+          '<div class="pb"><i style="width:'+Math.min(100,pct(r.participantes,r.colaboradores))+'%"></i></div></div></div>'+
+        '<div class="stat" style="--c:#d29500"><span class="si">✅</span><div><b>'+r.checkins+'</b><span class="l">check-ins'+(r.evento?'':' (somando os eventos)')+'</span></div></div>'+
+        '<div class="stat"><span class="si">'+(CG?'🧰':'🏢')+'</span><div><b>'+com+'<small> / '+r.setores.length+'</small></b><span class="l">'+GS+' participaram</span></div></div>'+
+      '</div>'+
+      '<div class="card pad stack">'+
+        '<div class="est-filtros"><label class="field"><span>Evento</span><select id="eev">'+opts+'</select></label>'+
+          '<div><div class="small muted" style="margin-bottom:4px">Agrupar por</div><div class="seg" role="group"><button data-por="setor" aria-pressed="'+!CG+'">🏢 Lotação</button><button data-por="cargo" aria-pressed="'+CG+'">🧰 Cargo</button></div></div>'+
+          '<div><div class="small muted" style="margin-bottom:4px">Ordenar por</div><div class="seg" role="group"><button data-o="qtd" aria-pressed="'+(EST.ordem==="qtd")+'">Mais pessoas</button><button data-o="pct" aria-pressed="'+(EST.ordem==="pct")+'">% do '+(CG?'cargo':'grupo')+'</button></div></div>'+
+          '<label class="row small" style="gap:6px;align-items:center"><input type="checkbox" id="ezer"'+(EST.zeros?' checked':'')+'> Mostrar '+GS+' sem ninguém</label></div>'+
+        '<h3 style="margin:6px 0 0">'+(EST.ordem==="pct"?'% de cada '+G+' que participou':'Pessoas por '+G)+'</h3>'+
+        '<div id="graf"></div>'+
+        '<p class="small muted" style="margin:0">Conta cada pessoa uma vez'+(r.evento?'':', mesmo que tenha ido a vários eventos')+'. Lotação e cargo vêm do cadastro de colaboradores. <b>Toque numa barra</b> para ver '+(CG?'as lotações desse cargo':'os cargos dessa lotação')+'.</p>'+
+      '</div></div>';
+    desenhaEstat();
+    $("#volta").onclick=function(){ carregarPresenca(PRE&&PRE.evento); };
+    $("#eev").onchange=function(){ telaEstat(this.value?+this.value:null); };
+    app.querySelectorAll("[data-o]").forEach(function(b){ b.onclick=function(){ EST.ordem=b.dataset.o; telaEstat(r.evento); }; });
+    app.querySelectorAll("[data-por]").forEach(function(b){ b.onclick=function(){ EST.por=b.dataset.por; telaEstat(r.evento); }; });
+    $("#ezer").onchange=function(){ EST.zeros=this.checked; desenhaEstat(); };
+    $("#ecsv").onclick=function(){
+      var l=[[CG?"Cargo":"Lotação",SUB,"Participantes","Colaboradores","%"]];
+      r.setores.forEach(function(x){ l.push([x.setor,"(total)",x.participantes,x.total,String(pct(x.participantes,x.total)).replace(".",",")]);
+        x.sub.forEach(function(s){ l.push([x.setor,s.nome,s.participantes,s.total,String(pct(s.participantes,s.total)).replace(".",",")]); }); });
+      var csv="\ufeff"+l.map(function(z){ return z.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(";"); }).join("\r\n");
+      var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="participacao por "+(CG?"cargo":"lotacao")+" - "+r.eventoNome.replace(/[\\/:*?"<>|]/g,"")+".csv"; a.click(); };
+    $("#eimp").onclick=function(){
+      var l=linhasEstat(true), mx=Math.max.apply(null,l.map(function(x){ return EST.ordem==="pct"?x.pct:x.participantes; }).concat([1]));
+      $("#impressao").innerHTML='<section class="est-print"><img src="logo-redentor.png" alt="" style="height:16mm"><h1>Participação por '+G+' · check-in da CIPA</h1>'+
+        '<p>'+esc(r.eventoNome)+' · '+r.participantes+' pessoas de '+r.colaboradores+' colaboradores ('+String(pct(r.participantes,r.colaboradores)).replace(".",",")+'%) · emitido em '+esc(dataBr(new Date().toISOString()))+'</p>'+
+        '<table><thead><tr><th>'+(CG?'Cargo':'Lotação')+'</th><th style="width:38%"></th><th class="n">Pessoas</th><th class="n">Total</th><th class="n">%</th></tr></thead><tbody>'+
+        l.map(function(x){ var v=EST.ordem==="pct"?x.pct:x.participantes; return '<tr><td><b>'+esc(x.setor)+'</b></td><td><span class="b" style="width:'+(100*v/(EST.ordem==="pct"?100:mx)).toFixed(1)+'%"></span></td><td class="n">'+x.participantes+'</td><td class="n">'+x.total+'</td><td class="n">'+String(x.pct).replace(".",",")+'%</td></tr>'+
+          x.sub.filter(function(s){ return s.participantes>0; }).map(function(s){ return '<tr class="sub"><td>↳ '+esc(s.nome)+'</td><td></td><td class="n">'+s.participantes+'</td><td class="n">'+s.total+'</td><td class="n">'+String(pct(s.participantes,s.total)).replace(".",",")+'%</td></tr>'; }).join(""); }).join("")+
+        '</tbody></table></section>';
+      setTimeout(function(){ window.print(); },200); };
+  }).catch(function(e){ toast(e.message); carregarPresenca(PRE&&PRE.evento); });
+}
+function linhasEstat(todos){
+  var r=EST.r, l=r.setores.map(function(x){ return {setor:x.setor,participantes:x.participantes,total:x.total,sub:x.sub||[],pct:x.total?Math.round(1000*x.participantes/x.total)/10:0}; });
+  if(!todos&&!EST.zeros) l=l.filter(function(x){ return x.participantes>0; });
+  return l.sort(function(a,b){ return EST.ordem==="pct"?(b.pct-a.pct||b.participantes-a.participantes):(b.participantes-a.participantes||b.pct-a.pct)||a.setor.localeCompare(b.setor,"pt-BR"); });
+}
+function desenhaEstat(){
+  var l=linhasEstat(false), g=$("#graf"); if(!g) return;
+  if(!l.length){ g.innerHTML='<div class="vazio">Ninguém fez check-in'+(EST.r.evento?' neste evento':'')+' ainda.</div>'; return; }
+  var pctMode=EST.ordem==="pct", mx=pctMode?100:Math.max.apply(null,l.map(function(x){ return x.participantes; }).concat([1]));
+  g.innerHTML='<div class="graf"><div class="eixo"><span></span><span><span>0</span><span>'+(pctMode?'100%':mx+' pessoas')+'</span></span><span></span></div>'+l.map(function(x){
+    var v=pctMode?x.pct:x.participantes, pc=String(x.pct).replace(".",",");
+    var ab=!!EST.abertos[x.setor], subs=x.sub.filter(function(s){ return EST.zeros||s.participantes>0; });
+    return '<div class="lin'+(x.participantes?'':' zero')+(ab?' aberto':'')+'" role="button" tabindex="0" aria-expanded="'+ab+'" data-g="'+esc(x.setor)+'" title="'+esc(x.setor)+': '+x.participantes+' de '+x.total+' colaboradores ('+pc+'%)">'+
+      '<div class="nm"><span class="seta">'+(ab?'▾':'▸')+'</span> '+esc(x.setor)+'</div><div class="trilho"><i data-w="'+(100*v/mx).toFixed(1)+'"></i></div>'+
+      '<div class="vl">'+(pctMode?'<b>'+pc+'%</b> <span class="muted">· '+x.participantes+' de '+x.total+'</span>':'<b>'+x.participantes+'</b> <span class="muted">de '+x.total+' · '+pc+'%</span>')+'</div></div>'+
+      (ab?'<div class="subg">'+(subs.length?subs.map(function(s){ var sp=s.total?Math.round(1000*s.participantes/s.total)/10:0, sv=pctMode?sp:s.participantes;
+        return '<div class="lin s'+(s.participantes?'':' zero')+'"><div class="nm">'+esc(s.nome)+'</div><div class="trilho"><i data-w="'+(100*sv/mx).toFixed(1)+'"></i></div>'+
+          '<div class="vl"><b>'+s.participantes+'</b> <span class="muted">de '+s.total+' · '+String(sp).replace(".",",")+'%</span></div></div>'; }).join(""):'<div class="small muted" style="padding:4px 0">Ninguém participou.</div>')+'</div>':''); }).join("")+'</div>';
+  requestAnimationFrame(function(){ g.querySelectorAll("[data-w]").forEach(function(i){ i.style.width=i.dataset.w+"%"; }); });
+  g.querySelectorAll("[data-g]").forEach(function(d){ d.onclick=d.onkeydown=function(e){ if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ") return; if(e.type==="keydown") e.preventDefault();
+    EST.abertos[d.dataset.g]=!EST.abertos[d.dataset.g]; desenhaEstat(); }; });
+}
+function novoEvento(){
+  dlg('<div class="row" style="justify-content:space-between"><h2>Novo evento</h2><button class="btn sm ghost" id="fx" aria-label="Fechar">✕</button></div>'+
+    '<form id="fnov" class="stack" novalidate><label class="field"><span>Nome do evento</span><input id="nnome" maxlength="100" placeholder="Ex.: SIPAT – Palestra Trânsito Seguro"></label>'+
+    '<div id="errnov"></div><div class="row end"><button class="btn primary">Criar evento</button></div></form>');
+  $("#fx").onclick=fecharDlg; $("#nnome").focus();
+  $("#fnov").onsubmit=function(e2){ e2.preventDefault();
+    api("preEvento",AT,$("#nnome").value).then(function(x){ fecharDlg(); PRE=x; telaPresenca(); toast("Evento criado."); }).catch(function(e){ erroEm($("#errnov"),e.message); }); };
+}
+function linhasPres(l){ return l.map(function(x){ return '<tr><td><b>'+esc(x.nome)+'</b><div class="small muted">'+esc(x.matricula)+(x.setor?' · '+esc(x.setor):'')+'</div></td>'+
+  '<td class="small muted" style="white-space:nowrap">'+esc(dataBr(x.em).split(" ")[1]||"")+(x.como&&x.como!=="Celular"?'<div>'+esc(x.como)+'</div>':'')+'</td>'+
+  '<td style="text-align:right"><button class="btn sm ghost" data-tira="'+esc(x.matricula)+'" aria-label="Tirar presença" title="Tirar presença">✕</button></td></tr>'; }).join(""); }
+function ligarLista(){
+  var b=$("#busca"); if(b) b.oninput=function(){ var q=b.value.toLowerCase().trim();
+    $("#lp").innerHTML=linhasPres(PRE.presentes.filter(function(x){ return !q||x.nome.toLowerCase().indexOf(q)>=0||String(x.matricula).indexOf(q)>=0; })); ligarTira(); };
+  ligarTira();
+}
+function ligarTira(){ app.querySelectorAll("[data-tira]").forEach(function(b){ b.onclick=function(){ if(!confirm("Tirar a presença desta pessoa?")) return;
+  api("preDesmarcar",AT,PRE.evento,b.dataset.tira).then(function(x){ PRE=x; telaPresenca(); }).catch(function(e){ toast(e.message); }); }; }); }
+function ligarTopo(){
+  var nv=$("#novo"); if(nv) nv.onclick=novoEvento;
+  var ini=$("#inicio"); if(ini) ini.onclick=inicioPresenca;
+  var hb=$("#hist"); if(hb) hb.onclick=function(){ var a=PRE.eventos.find(function(e){ return e.arquivado; }); HIST=true; if(a) carregarPresenca(a.id); };
+  var ab=$("#ativos"); if(ab) ab.onclick=function(){ HIST=false; var a=PRE.eventos.find(function(e){ return !e.arquivado; }); if(a) carregarPresenca(a.id); else { PRE.evento=null; PRE.presentes=[]; PRE.sorteios=[]; telaPresenca(); } };
+  var eb=$("#estat"); if(eb) eb.onclick=function(){ telaEstat(null); };
+  var ip=$("#irpend"); if(ip) ip.onclick=function(){ var c=$("#pend"); if(!c) return; c.scrollIntoView({behavior:"smooth",block:"start"}); c.classList.remove("destaca"); void c.offsetWidth; c.classList.add("destaca"); };
+  app.querySelectorAll("[data-ev]").forEach(function(b){ b.onclick=function(){ carregarPresenca(+b.dataset.ev); }; });
+  app.querySelectorAll("[data-tel]").forEach(function(b){ b.onclick=function(){ telaoQr(PRE.eventos.find(function(e){ return e.id===+b.dataset.tel; })); }; });
+  app.querySelectorAll("[data-qrm]").forEach(function(b){ b.onclick=function(){ qrMesa(PRE.eventos.find(function(e){ return e.id===+b.dataset.qrm; })); }; });
+  app.querySelectorAll("[data-delev]").forEach(function(b){ b.onclick=function(){
+    var e=PRE.eventos.find(function(x){ return x.id===+b.dataset.delev; });
+    if(!confirm("Excluir o evento “"+e.nome+"” com a lista de presença ("+e.presentes+") e os sorteios? Isso não pode ser desfeito.")) return;
+    api("preExcluirEvento",AT,e.id).then(function(x){ PRE=x; telaPresenca(); toast("Evento excluído."); }).catch(function(err){ toast(err.message); }); }; });
+}
+/* telão no início da palestra: QR grande + passo a passo + contador de presentes ao vivo */
+function telaoQr(ev){
+  if(!ev.aberto&&!confirm("O check-in deste evento está encerrado. Reabrir agora para mostrar o QR?")) return;
+  var abrir=ev.aberto?Promise.resolve():api("preAbrir",AT,ev.id,true).then(function(x){ PRE=x; });
+  var link=PRE.urlApp+"checkin/"+ev.token, el, timer;
+  abrir.then(function(){ return carregar("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"); }).then(function(){
+    el=document.createElement("div"); el.className="telao qr"; document.body.appendChild(el);
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+    el.innerHTML='<button class="t-sec t-fechar">✕ Sair</button>'+
+      '<div class="t-col"><div class="t-logo"><img src="logo-redentor.png" alt="Auto Viação Redentor"></div><div class="t-top">Check-in · CIPA</div><div class="t-nome" style="font-size:clamp(2rem,5.5vw,4.6rem)">'+esc(ev.nome)+'</div>'+
+        '<div class="t-brinde">Faça seu check-in pelo QR Code</div>'+
+        '<ol class="t-passos"><li>Abra a câmera do celular</li><li>Aponte para o QR Code</li><li>Digite a <b>matrícula</b> e os <b>3 primeiros números do CPF</b></li></ol>'+
+        '<div><div class="t-conta" id="tcont">'+ev.presentes+'</div><div class="t-info">presentes · concorrendo aos brindes</div></div></div>'+
+      '<div class="t-qr" id="tqr"></div>';
+    new QRCode(el.querySelector("#tqr"),{text:link,width:720,height:720,correctLevel:QRCode.CorrectLevel.M});
+    // nomes de escala subindo: só quem acabou de fazer check-in (quem já estava não aparece)
+    var sobe=document.createElement("div"); sobe.className="sobe"; el.appendChild(sobe); el.classList.add("nomes");
+    var tt=document.createElement("div"); tt.className="sobe-tit"; tt.textContent="✔ Já chegaram"; el.appendChild(tt);
+    var vistos=null;
+    function apelidoP(x){ var e=String(x.escala||"").trim(); if(e) return e; var n=String(x.nome||"").trim().split(/\s+/); return n.length>1?n[0]+" "+n[n.length-1]:n[0]||""; }
+    function bolha(txt,novo){
+      if(!txt||!document.body.contains(el)) return;
+      var b=document.createElement("span"); b.textContent=txt; if(novo) b.className="novo";
+      b.style.animationDuration=(novo?9:12+Math.random()*6)+"s";
+      sobe.appendChild(b); b.addEventListener("animationend",function(){ b.remove(); });
+    }
+    function atualiza(l){
+      var novos=[];
+      if(vistos) l.forEach(function(x){ if(!vistos[x.matricula]) novos.push(x); });
+      vistos={}; l.forEach(function(x){ vistos[x.matricula]=1; });
+      novos.forEach(function(x,i){ setTimeout(function(){ bolha(apelidoP(x),true); apito(true); },i*700); });
+    }
+    api("preDados",AT,ev.id).then(function(x){ atualiza(x.presentes||[]); }).catch(function(){});
+    el.querySelector(".t-fechar").onclick=function(){ clearInterval(timer); el.remove(); if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(function(){}); carregarPresenca(ev.id); };
+    timer=setInterval(function(){ api("preDados",AT,ev.id).then(function(x){ var e=x.eventos.find(function(y){ return y.id===ev.id; }); if(e) el.querySelector("#tcont").textContent=e.presentes; if(x.evento===ev.id) atualiza(x.presentes||[]); }).catch(function(){}); },5000);
+  }).catch(function(e){ toast(e.message); });
+}
+/* cartaz A4 com logo, título, QR e passo a passo */
+function imprimirCartaz(titulo, sub, link, passos){
+  return carregar("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(function(){
+    $("#impressao").innerHTML='<section class="cartaz"><img src="logo-redentor.png" alt="" style="height:22mm"><h1>'+esc(titulo)+'</h1>'+(sub?'<h2>'+esc(sub)+'</h2>':'')+'<div class="q" id="qrp"></div>'+
+      '<ol>'+passos.map(function(x){ return '<li>'+x+'</li>'; }).join("")+'</ol><p style="font-family:var(--f-body);font-size:10pt;color:#5a6380;margin-top:6mm">'+esc(link)+'</p></section>';
+    new QRCode($("#qrp"),{text:link,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});
+    setTimeout(function(){ window.print(); },300);
+  }).catch(function(e){ toast(e.message); });
+}
+/* credencial do jurado: um cartão com nome e QR para cada jurado (2 por folha A4); sem jurado, sai um em branco */
+function imprimirCredenciais(d, link){
+  return carregar("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(function(){
+    var tmp=document.createElement("div"); tmp.style.cssText="position:absolute;left:-9999px";
+    document.body.appendChild(tmp);
+    new QRCode(tmp,{text:link,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});
+    var cv=tmp.querySelector("canvas"), qr=cv?cv.toDataURL("image/png"):(tmp.querySelector("img")||{}).src; tmp.remove();
+    var lista=jurOrdem(d.jurados); if(!lista.length) lista=[null];
+    $("#impressao").innerHTML=lista.map(function(j){
+      var esc2=j&&j.escala&&j.escala.toLowerCase()!==j.nome.toLowerCase()?j.escala:"";
+      return '<section class="cred">'+
+        '<div class="cb"><span class="lg"><img src="logo-redentor.png" alt=""></span><div class="t"><small>Credencial</small><b>'+esc(d.cfg.titulo||"Concurso de Paródias da CIPA")+'</b></div><span class="selo">JURADO</span></div>'+
+        '<div class="cc"><div class="jq">'+
+          (j?'<small>Jurado(a)</small><div class="n">'+esc(esc2||j.nome)+'</div><div class="c">'+(esc2?esc(j.nome)+' · ':'')+'Matrícula '+esc(j.matricula)+'</div>'
+            :'<small>Nome do jurado(a)</small><div class="linha"></div>')+
+          '<ol><li>Aponte a câmera do celular para o QR Code</li><li>'+(/admin$/.test(link)?'Digite a sua <b>matrícula</b> e toque em <b>Avançar</b>':'Toque em <b>Sou jurado</b> e digite a sua <b>matrícula</b>')+'</li><li>Digite os <b>3 primeiros números do CPF</b></li><li>Leia cada paródia e escolha as notas de 0 a 10</li></ol></div>'+
+          '<div class="qr"><img src="'+qr+'" alt="QR Code da área dos jurados"><div>'+esc(link)+'</div></div></div>'+
+        '<div class="cr"><span>Uso pessoal: não compartilhe o seu acesso.</span><span>Dúvidas? Procure a comissão da CIPA.</span></div>'+
+      '</section>'; }).join("");
+    setTimeout(function(){ window.print(); },300);
+  }).catch(function(e){ toast(e.message); });
+}
+/* QR para colar na mesa: mostra na tela e imprime um cartaz A4 */
+function qrMesa(ev){
+  var link=PRE.urlApp+"checkin/"+ev.token;
+  dlg('<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="lbl">QR da mesa</div><h2 style="margin-top:2px">'+esc(ev.nome)+'</h2></div><button class="btn sm ghost" id="fx" aria-label="Fechar">✕</button></div>'+
+    '<div class="qrbox" id="qrd"></div>'+
+    '<div class="small muted" style="word-break:break-all;text-align:center">'+esc(link)+'</div>'+
+    (ev.aberto?'':'<div class="note warn">O check-in deste evento está encerrado. Reabra para o QR funcionar.</div>')+
+    '<div class="row" style="justify-content:center"><button class="btn primary" id="impq">🖨️ Imprimir cartaz</button><button class="btn" id="cpq">Copiar link</button></div>');
+  $("#fx").onclick=fecharDlg;
+  $("#cpq").onclick=function(){ (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){ toast("Link copiado."); },function(){ prompt("Copie o link:",link); }); };
+  carregar("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(function(){
+    new QRCode($("#qrd"),{text:link,width:512,height:512,correctLevel:QRCode.CorrectLevel.M});
+    $("#impq").onclick=function(){
+      $("#impressao").innerHTML='<section class="cartaz"><img src="logo-redentor.png" alt="" style="height:22mm"><h1>Check-in · CIPA</h1><h2>'+esc(ev.nome)+'</h2><div class="q" id="qrp"></div>'+
+        '<ol><li>Aponte a câmera do celular para o QR Code</li><li>Digite a sua <b>matrícula</b></li><li>Digite os <b>3 primeiros números do CPF</b></li><li>Pronto: você está concorrendo aos brindes!</li></ol></section>';
+      new QRCode($("#qrp"),{text:link,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});
+      setTimeout(function(){ window.print(); },300);
+    };
+  }).catch(function(e){ toast(e.message); });
+}
+
+function apito(ok){ try{ var C=window.AudioContext||window.webkitAudioContext; var c=apito.c||(apito.c=new C()); var o=c.createOscillator(), g=c.createGain();
+  o.frequency.value=ok?880:330; g.gain.value=.15; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+(ok?.15:.35)); }catch(e){}
+  if(navigator.vibrate) navigator.vibrate(ok?80:[60,60,60]); }
+
+function marcar(cod){
+  var el=$("#leitura");
+  return api("preMarcar",AT,PRE.evento,cod).then(function(r){
+    apito(r.novo);
+    el.innerHTML='<div class="leitura '+(r.novo?"ok":"ja")+'"><b>'+(r.novo?"✔ ":"")+esc(r.nome)+'</b>'+esc(r.matricula)+(r.setor?' · '+esc(r.setor):'')+' — '+(r.novo?'presença registrada':'já estava marcado')+'</div>';
+    $("#cont").textContent=r.total;
+    if(r.novo){ PRE.presentes.unshift({matricula:r.matricula,nome:r.nome,setor:r.setor,em:new Date().toISOString()});
+      var lp=$("#lp"); if(lp){ lp.innerHTML=linhasPres(PRE.presentes); ligarTira(); var tr=lp.querySelector("tr"); if(tr) tr.classList.add("novo"); } else carregarPresenca(PRE.evento);
+      var nc=$("#ncont"); if(nc) nc.textContent=r.total; var kc=$("#kconc"); if(kc) kc.textContent=r.total-PRE.sorteios.length; }
+  }).catch(function(e){ apito(false); el.innerHTML='<div class="leitura bad"><b>Não marcou</b>'+esc(e.message)+'</div>'; });
+}
+
+function abrirCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast("Este navegador não libera a câmera. Use o Chrome ou o Safari."); return; }
+  var temBD=("BarcodeDetector" in window);
+  var lib=temBD?Promise.resolve():carregar("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js");
+  lib.then(function(){ return navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); }).then(function(st){
+    var v=$("#vid"); if(!v){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
+    $("#camarea").hidden=false; $("#cam").hidden=true;
+    v.srcObject=st; v.play();
+    var bd=null; if(temBD){ try{ bd=new BarcodeDetector({formats:["qr_code"]}); }catch(e){ bd=null; } }
+    var cv=document.createElement("canvas"), cx=cv.getContext("2d",{willReadFrequently:true}), ocupado=false;
+    CAM={st:st,timer:setInterval(function(){
+      if(ocupado||v.readyState<2) return;
+      ocupado=true;
+      var achou=function(txt){
+        ocupado=false;
+        if(!txt) return;
+        var agora=Date.now();
+        if(txt===ULT.t&&agora-ULT.em<4000) return;   // mesma pessoa ainda na frente da câmera
+        ULT={t:txt,em:agora}; marcar(txt);
+      };
+      if(bd){ bd.detect(v).then(function(r){ achou(r[0]&&r[0].rawValue); }).catch(function(){ ocupado=false; }); return; }
+      var w=v.videoWidth, h=v.videoHeight, k=Math.min(1,640/w); cv.width=w*k; cv.height=h*k;
+      cx.drawImage(v,0,0,cv.width,cv.height);
+      var r=window.jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:"dontInvert"});
+      achou(r&&r.data);
+    },250)};
+  }).catch(function(e){ toast(e&&e.name==="NotAllowedError"?"Libere o acesso à câmera para ler os QR Codes.":(e.message||"Não foi possível abrir a câmera.")); });
+}
+function pararCamera(){
+  if(!CAM) return;
+  clearInterval(CAM.timer); CAM.st.getTracks().forEach(function(t){ t.stop(); }); CAM=null;
+  var a=$("#camarea"); if(a) a.hidden=true; var b=$("#cam"); if(b) b.hidden=false;
+}
+
+/* telão do sorteio: tela cheia, nome completo + nome de escala, e a voz anuncia o ganhador */
+function nomeFalado(n){ return String(n||"").toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){ return a+b.toUpperCase(); }); }
+function falar(txt){
+  try{ var sy=window.speechSynthesis; if(!sy) return; sy.cancel();
+    var u=new SpeechSynthesisUtterance(txt); u.lang="pt-BR"; u.rate=.92;
+    var v=sy.getVoices().filter(function(x){ return /^pt(-|_)BR/i.test(x.lang); });
+    if(v.length) u.voice=v.find(function(x){ return /google|francisca|luciana|maria/i.test(x.name); })||v[0];
+    sy.speak(u);
+  }catch(e){}
+}
+if(window.speechSynthesis) speechSynthesis.getVoices();   // carrega as vozes antes do primeiro sorteio
+function abrirTelao(brinde){
+  var el=document.createElement("div"); el.className="telao"; document.body.appendChild(el);
+  var raiz=document.documentElement;
+  if(raiz.requestFullscreen) raiz.requestFullscreen().catch(function(){});
+  function fechar(){ el.remove(); if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(function(){}); if(window.speechSynthesis) speechSynthesis.cancel(); telaPresenca(); }
+  function pronto(){
+    var faltam=PRE.presentes.length-PRE.sorteios.length;
+    el.className="telao";
+    el.innerHTML='<button class="t-sec t-fechar">✕ Sair</button>'+
+      '<div class="t-top">Sorteio de brindes · CIPA</div>'+
+      '<div class="t-info">'+esc(evAtual().nome)+' · <b>'+faltam+'</b> concorrendo</div>'+
+      '<input id="tbr" maxlength="100" placeholder="Brinde (opcional)" value="'+esc(brinde)+'">'+
+      '<button class="t-btn" id="tgo">🎁 SORTEAR</button>';
+    el.querySelector(".t-fechar").onclick=fechar;
+    el.querySelector("#tgo").onclick=girar;
+  }
+  function girar(){
+    brinde=el.querySelector("#tbr").value.trim();
+    // contagem 3 · 2 · 1 (o sorteio já roda no servidor enquanto conta; o nome só aparece no fim)
+    el.innerHTML='<div class="t-top">Sorteando…</div>'+(brinde?'<div class="t-brinde">'+esc(brinde)+'</div>':'')+'<div class="t-anel"><div class="t-cont" id="tcn"></div></div>';
+    var res=null, erro=null, fim=false, n=3;
+    api("preSortear",AT,PRE.evento,brinde).then(function(x){ res=x; termina(); }).catch(function(e){ erro=e; termina(); });
+    function passo(){
+      var c=el.querySelector("#tcn"); if(!c) return;
+      if(n===0){ fim=true; termina(); return; }
+      var novo=c.cloneNode(false); novo.textContent=n; c.parentNode.replaceChild(novo,c);   // reinicia a animação
+      falar(["","Um","Dois","Três"][n]); apito(n===1);
+      n--; setTimeout(passo,1000);
+    }
+    function termina(){
+      if(erro){ el.innerHTML='<div class="t-top">'+esc(erro.message)+'</div><button class="t-sec" id="tok">Voltar</button>'; el.querySelector("#tok").onclick=fechar; erro=null; fim=false; return; }
+      if(!fim||!res) return;
+      var x=res, w=x.ganhador; res=null; delete x.ganhador; PRE=x;
+      mostrar(w,x.concorreram);
+    }
+    passo();
+  }
+  function mostrar(w,n){
+    el.className="telao ganhou";
+    var esc2=w.escala&&w.escala.toLowerCase()!==w.nome.toLowerCase()?w.escala:"";
+    el.innerHTML='<button class="t-sec t-fechar">✕ Sair</button>'+
+      '<div class="t-top">🎉 Ganhador'+(w.brinde?'':'')+'</div>'+
+      (w.brinde?'<div class="t-brinde">'+esc(w.brinde)+'</div>':'')+
+      '<div class="t-nome">'+esc(w.nome)+'</div>'+
+      (esc2?'<div class="t-escala">'+esc(esc2)+'</div>':'')+
+      '<div class="t-info">Matrícula '+esc(w.matricula)+(w.setor?' · '+esc(w.setor):'')+' · entre '+n+' presentes</div>'+
+      '<div class="t-acoes"><button class="t-btn" id="tnovo">Sortear outro</button><button class="t-sec" id="tfala">🔊 Falar de novo</button><button class="t-sec" id="taus">Ausente (entregar depois)</button></div>';
+    var frase="O ganhador"+(w.brinde?" "+w.brinde.replace(/^\s+/,"")+",":"")+" é: "+nomeFalado(w.nome)+(esc2?". "+nomeFalado(esc2):"")+"!";
+    if(w.brinde) frase="O ganhador do brinde "+w.brinde+" é: "+nomeFalado(w.nome)+(esc2?". "+nomeFalado(esc2):"")+"!";
+    apito(true); setTimeout(function(){ falar(frase); },350);
+    el.querySelector(".t-fechar").onclick=fechar;
+    el.querySelector("#tnovo").onclick=function(){ brinde=""; pronto(); };
+    el.querySelector("#tfala").onclick=function(){ falar(frase); };
+    el.querySelector("#taus").onclick=function(){
+      api("preStatus",AT,w.id,"pendente").then(function(x){ PRE=x; brinde=w.brinde; pronto(); toast("Registrado como ausente: vai para a lista de brindes a entregar. Sorteie de novo."); }).catch(function(e){ toast(e.message); }); };
+  }
+  pronto();
+}
+function baixarCsv(ev){
+  var l=[["Matrícula","Nome","Setor","Chegada","Como"]].concat(PRE.presentes.slice().reverse().map(function(x){ return [x.matricula,x.nome,x.setor||"",dataBr(x.em),x.como||""]; }));
+  var csv="\ufeff"+l.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(";"); }).join("\r\n");
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="presenca - "+ev.nome.replace(/[\\/:*?"<>|]/g,"")+".csv"; a.click();
+}
+document.addEventListener("visibilitychange",function(){ if(document.hidden) pararCamera(); });
+
+/* ---------- início ---------- */
+document.documentElement.classList.add("redentor");
+api("parInfo").then(function(i){
+  INFO=i; $("#sub").textContent="CIPA · "+(i.empresa||"Auto Viação Redentor");
+  var tit=PAGE==="qr"||PAGE==="presenca"||PAGE==="checkin"?"Presença nos eventos da CIPA":i.titulo;
+  $("#titulo").textContent=PAGE==="admin"?"Painel da CIPA":tit;
+  document.title=PAGE==="admin"?"Painel da CIPA":(PAGE==="jurados"?"Jurados · "+tit:tit);
+  if(PAGE==="admin"){ if(AT) montarPainel(); else if(JT) carregarJurado(); else telaLoginAdmin(); }
+  else if(PAGE==="jurados"){ if(JT) carregarJurado(); else if(AT) carregarAdmin(); else telaLoginJuri(); }
+  else if(PAGE==="presenca"){ if(AT) carregarPresenca(); else telaLoginJuri("comissao"); }
+  else if(PAGE==="qr") telaQr();
+  else if(PAGE==="checkin") telaCheckin();
+  else telaEntrada();
+}).catch(function(e){ app.innerHTML='<div class="narrow"><div class="note bad">'+esc(e.message)+'</div></div>'; });
+})();
+</script>
+</body>
+</html>

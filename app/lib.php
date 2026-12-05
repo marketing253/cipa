@@ -221,6 +221,7 @@ function admin_data(): array {
         'podeZerar' => getenv('CIPA_PERMITIR_ZERAR') === '1',
         'agora' => agora_local(), 'inscSituacao' => insc_situacao(cfg()),
         'canais' => canais_estat(),
+        'edicoes' => ele_edicoes(),
     ];
 }
 
@@ -776,3 +777,66 @@ function api_recomecar($t, $tudo): array {
     } catch (Throwable $e) { $p->exec('ROLLBACK'); throw $e; }
     return admin_data();
 }
+
+/* =================== histórico das eleições (05/12/2026) ===================
+   Como o histórico da paródia: depois da posse, a comissão finaliza a eleição e tudo fica guardado
+   para consulta (resultado com fotos, atas, lista de quem votou, alertas e registro). A urna volta
+   para preparação, pronta para a próxima eleição, e a lista de colaboradores é mantida. */
+function ele_tabela(): PDO {
+    static $feito = false;
+    $p = db();
+    if (!$feito) {
+        $p->exec('CREATE TABLE IF NOT EXISTS eleicao_edicoes (id INTEGER PRIMARY KEY AUTOINCREMENT, titulo TEXT NOT NULL, finalizado_em TEXT NOT NULL, dados TEXT NOT NULL)');
+        $feito = true;
+    }
+    return $p;
+}
+
+function ele_edicoes(): array {
+    return array_map(function ($r) {
+        $d = json_decode($r['dados'], true) ?: [];
+        $res = $d['resultado'] ?? [];
+        $eleitos = array_values(array_filter($res['candidatos'] ?? [], fn($c) => ($c['situacao'] ?? '') === 'Titular'));
+        return ['id' => (int)$r['id'], 'titulo' => $r['titulo'], 'finalizadoEm' => $r['finalizado_em'],
+                'encerramento' => (string)($d['cfg']['encerramento'] ?? ''),
+                'votantes' => (int)($res['votantes'] ?? 0), 'aptos' => (int)($res['aptos'] ?? 0),
+                'candidatos' => count($res['candidatos'] ?? []),
+                'eleitos' => array_map(fn($c) => ($c['escala'] ?? '') !== '' ? $c['escala'] : $c['nome'], $eleitos)];
+    }, ele_tabela()->query('SELECT id,titulo,finalizado_em,dados FROM eleicao_edicoes ORDER BY id DESC')->fetchAll());
+}
+
+function api_eleFinalizar($t, $titulo = ''): array {
+    exige_admin($t);
+    $cfg = cfg();
+    if ($cfg['status'] !== 'encerrada') falha('Só dá para guardar no histórico depois que a votação for encerrada e apurada.');
+    $dados = api_auditoria($t);   // resultado, quem votou, alertas, zerésima/hash e registro completo
+    $dados['atas'] = kv_get('atas', []);
+    $dados['canais'] = canais_estat();
+    $titulo = txt($titulo, 120) ?: ($cfg['titulo'] ?: 'Eleição CIPA');
+    $p = ele_tabela(); $p->exec('BEGIN IMMEDIATE');
+    try {
+        $p->prepare('INSERT INTO eleicao_edicoes(titulo,finalizado_em,dados) VALUES(?,?,?)')
+          ->execute([$titulo, agora(), json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)]);
+        $p->exec('DELETE FROM votos'); $p->exec('DELETE FROM candidatos'); $p->exec('DELETE FROM fotos');
+        $p->exec('DELETE FROM canal_acessos'); $p->exec("DELETE FROM sessoes WHERE tipo='eleitor'");
+        $p->exec('UPDATE eleitores SET votou=0,votou_em=NULL,comprovante=NULL,voto_ip=NULL,voto_disp=NULL,voto_aparelho=NULL,voto_totem=NULL,voto_canal=NULL');
+        kv_set('atas', []);
+        $c = array_merge($cfg, ['status' => 'preparacao', 'hash' => '', 'abertura' => '', 'encerramento' => '',
+                                'inscInicio' => '', 'inscFim' => '', 'votoInicio' => '', 'votoFim' => '']);
+        salvar_cfg($c);
+        registrar('Eleição guardada no histórico', $titulo . ' · ' . count($dados['votantes']) . ' votante(s), ' .
+            count($dados['resultado']['candidatos'] ?? []) . ' candidato(s). Urna pronta para a próxima eleição.');
+        $p->exec('COMMIT');
+    } catch (Throwable $e) { $p->exec('ROLLBACK'); throw $e; }
+    return admin_data();
+}
+
+function api_eleEdicao($t, $id): array {
+    exige_admin($t);
+    $st = ele_tabela()->prepare('SELECT * FROM eleicao_edicoes WHERE id=?'); $st->execute([(int)$id]);
+    $r = $st->fetch() ?: falha('Eleição não encontrada no histórico.');
+    return ['id' => (int)$r['id'], 'titulo' => $r['titulo'], 'finalizadoEm' => $r['finalizado_em']] + (json_decode($r['dados'], true) ?: []);
+}
+
+// cadastro de colaboradores atualizado pelos e-mails do RH (admitidos/demitidos)
+require_once __DIR__ . '/colaboradores.php';

@@ -252,6 +252,14 @@ button{cursor:pointer}
 .tabs button[aria-selected="true"]::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--accent);margin-left:-6px}
 .side .btn{margin-top:12px;justify-content:flex-start}
 .adminbar{display:none}
+/* dentro do /admin unificado: sem cabeçalho e com as abas da eleição em linha (o menu da esquerda é o do /admin) */
+body.embed .band,body.embed #aSair{display:none!important}
+body.embed .admin{grid-template-columns:1fr;gap:14px;margin-top:8px}
+body.embed .side{position:static} body.embed .side-h{display:none}
+body.embed .tabs{flex-direction:row;flex-wrap:wrap;gap:6px}
+body.embed .tabs button{white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+body.embed .tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+body.embed .tabs button[aria-selected="true"]::before{display:none}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .kpi{padding:18px 20px}
 .kpi .v{font-family:var(--f-display);font-weight:700;font-size:2.3rem;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -862,7 +870,7 @@ function phpApi(){
   }
   var api={};
   ["ballot","consultar","login","votar","adminLogin","adminSair","trocarSenha","adminData","saveConfig","saveCand","delCand",
-   "importar","status","resultado","gerarAta","fotoToken","fotoBuscar","fotoEnviar","inscConsultar","inscrever","auditoria","saveAgenda","recomecar","pedirFoto","inscNovaFoto"].forEach(function(k){
+   "importar","status","resultado","gerarAta","fotoToken","fotoBuscar","fotoEnviar","inscConsultar","inscrever","auditoria","saveAgenda","recomecar","pedirFoto","inscNovaFoto","eleFinalizar","eleEdicao"].forEach(function(k){
     api[k]=function(){ return call.apply(null,[k].concat(Array.prototype.slice.call(arguments))); };
   });
   return api;
@@ -1159,6 +1167,14 @@ function confirmVote(){
 var A={t:null, d:null, tab:"painel", res:null, edit:null, confirm:null, q:""};
 
 function adminStart(){
+  if(window.__EMBED__){   // o login é o do /admin (mesma aba, mesmo sessionStorage)
+    document.body.classList.add("embed");
+    var tk=null; try{ tk=sessionStorage.getItem("par_adm"); }catch(e){}
+    if(tk){ A.t=tk; return adminLoad(); }
+    $("#app").innerHTML='<div class="card pad"><p>Sessão encerrada. Entre de novo no painel.</p></div>';
+    try{ parent.postMessage({cipa:"sair"},location.origin); }catch(e){}
+    return;
+  }
   if(A.t) return adminLoad();
   $("#app").innerHTML='<div class="card login solo"><h2>Administrador</h2><p class="muted">Área restrita à comissão eleitoral.</p><form id="fadm" autocomplete="off">'+
     '<div class="field"><label class="lbl" for="ausr">Usuário</label><input id="ausr" required autocapitalize="off"></div>'+
@@ -1177,14 +1193,16 @@ function adminLogout(){
   if(API.demo){ try{ if(location.hash) history.replaceState(null,"",location.pathname+location.search); }catch(e){} show("voter"); } else adminStart();
 }
 function adminLoad(){
-  API.adminData(A.t).then(function(d){ A.d=d; setHeader(d.cfg); adminRender(); }, function(e){ A.t=null; toast(e.message); adminStart(); });
+  API.adminData(A.t).then(function(d){ A.d=d; setHeader(d.cfg); adminRender(); }, function(e){ A.t=null;
+    if(window.__EMBED__){ $("#app").innerHTML='<div class="card pad"><p>Sessão encerrada. Entre de novo no painel.</p></div>'; try{ parent.postMessage({cipa:"sair"},location.origin); }catch(x){} return; }
+    toast(e.message); adminStart(); });
 }
 function apply(p){ return p.then(function(d){ if(d && d.cfg){ A.d=d; setHeader(d.cfg);} A.confirm=null; adminRender(); return d; }, function(e){ toast(e.message); throw e; }); }
 
 function statusPill(s){ return '<span class="pill '+(s==="preparacao"?"prep":s)+'">'+({preparacao:"Em preparação",aberta:"Votação aberta",encerrada:"Votação encerrada"}[s]||s)+'</span>'; }
 
 function adminRender(){
-  var d=A.d, tabs=[["painel","Painel"],["candidatos","Candidatos ("+d.candidatos.length+")"],["eleitores","Colaboradores ("+d.eleitores.length+")"],["apuracao","Apuração"],["registro","Registro"]].concat(MODE==="php"?[["auditoria","Auditoria"]]:[]);
+  var d=A.d, tabs=[["painel","Painel"],["candidatos","Candidatos ("+d.candidatos.length+")"],["eleitores","Colaboradores ("+d.eleitores.length+")"],["apuracao","Apuração"],["registro","Registro"]].concat(MODE==="php"?[["auditoria","Auditoria"],["historico","Histórico"+((d.edicoes||[]).length?" ("+d.edicoes.length+")":"")]]:[]);
   var html='<div class="admin"><aside class="side"><div class="side-h lbl">Administração</div><div class="tabs" role="tablist">'+tabs.map(function(t){return '<button type="button" role="tab" data-tab="'+t[0]+'" aria-selected="'+(A.tab===t[0])+'">'+t[1]+'</button>';}).join("")+'</div>'+
     '<button type="button" class="btn ghost" id="aSair">Sair do administrador</button></aside><div id="tabBody" class="admin-main"></div></div>';
   $("#app").innerHTML=html;
@@ -1192,7 +1210,7 @@ function adminRender(){
   $$("[data-tab]").forEach(function(b){ b.onclick=function(){ A.tab=b.getAttribute("data-tab"); A.confirm=null; adminRender();
     API.adminData(A.t).then(function(d){ var muda=JSON.stringify([d.candidatos.length,d.votantes,d.eleitores.length,d.cfg])!==JSON.stringify([A.d.candidatos.length,A.d.votantes,A.d.eleitores.length,A.d.cfg]) || d.candidatos.map(function(c){return c.numero+c.nome+(c.foto||"");}).join()!==A.d.candidatos.map(function(c){return c.numero+c.nome+(c.foto||"");}).join();
       A.d=d; if(muda && !$("#overlay").innerHTML) adminRender(); },function(){}); }; });
-  ({painel:tabPainel,candidatos:tabCandidatos,eleitores:tabEleitores,apuracao:tabApuracao,registro:tabRegistro,auditoria:tabAuditoria})[A.tab]();
+  ({painel:tabPainel,candidatos:tabCandidatos,eleitores:tabEleitores,apuracao:tabApuracao,registro:tabRegistro,auditoria:tabAuditoria,historico:tabHistorico})[A.tab]();
 }
 
 /* votos por link de divulgação (WhatsApp, e-mail, RS, tablet) */
@@ -1905,6 +1923,67 @@ function togglePresent(){
 function tabRegistro(){
   var rows=A.d.log.map(function(l){ return '<tr><td class="mono" style="white-space:nowrap">'+esc(fmtDT(l.em))+'</td><td>'+esc(l.usuario||"")+'</td><td><b>'+esc(l.acao)+'</b></td><td>'+esc(l.detalhe||"")+'</td></tr>'; }).join("");
   $("#tabBody").innerHTML='<p class="muted">Registro de todas as ações da comissão. Votos individuais não aparecem aqui, para preservar o sigilo.</p><div class="tbl-wrap"><table class="t"><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="muted">Sem registros.</td></tr>')+'</tbody></table></div>';
+}
+
+/* ---------- histórico das eleições ----------
+   Eleições finalizadas ficam guardadas com resultado, fotos, atas, quem votou e o registro. */
+function tabHistorico(){
+  var d=A.d, eds=d.edicoes||[], enc=d.cfg.status==="encerrada";
+  var fin=enc?
+    '<div class="card pad sect"><h3 style="margin-top:0">Guardar esta eleição no histórico</h3>'+
+      '<p class="muted small">Depois da apuração e da posse: guarda o resultado (com as fotos), as atas registradas, a lista de quem votou, os alertas e o registro completo. '+
+      'A urna volta para preparação, sem candidatos e sem votos, pronta para a próxima eleição. A lista de colaboradores continua.</p>'+
+      '<button class="btn primary" type="button" id="eFin">Finalizar e guardar no histórico</button></div>'
+    :'<div class="note sect">'+(d.cfg.status==="aberta"?'A votação está aberta. Ao encerrar e apurar, a eleição pode ser guardada aqui.':'Quando uma eleição for encerrada e apurada, ela pode ser guardada aqui para consulta.')+'</div>';
+  var lista=eds.map(function(e){
+    return '<div class="card pad" style="margin-bottom:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px">'+
+      '<b>'+esc(e.titulo)+'</b><div class="muted small">Votação encerrada em '+esc(fmtDT(e.encerramento)||"—")+' · guardada em '+esc(fmtDT(e.finalizadoEm))+'</div>'+
+      '<div class="small">'+e.votantes+' de '+e.aptos+' votaram ('+fmtPct(pct(e.votantes,e.aptos))+') · '+e.candidatos+' candidato(s)</div>'+
+      (e.eleitos.length?'<div class="small">Titulares: <b>'+e.eleitos.map(esc).join(", ")+'</b></div>':'')+
+      '</div><button class="btn" type="button" data-ed="'+e.id+'">Abrir</button></div>';
+  }).join("");
+  $("#tabBody").innerHTML='<h2 class="present-title">Histórico das eleições</h2>'+fin+
+    '<div class="sect">'+(lista||'<p class="muted">Nenhuma eleição guardada ainda.</p>')+'</div>';
+  if($("#eFin")) $("#eFin").onclick=function(){
+    var t=prompt("Guardar a eleição no histórico?\n\nO resultado, as atas, a lista de votantes e o registro ficam guardados para consulta. "+
+      "A urna volta para preparação (sem candidatos e sem votos) para a próxima eleição.\n\nNome que vai ficar no histórico:",d.cfg.titulo||"Eleição CIPA");
+    if(t===null) return;
+    var b=$("#eFin"); b.disabled=true; b.textContent="Guardando…";
+    apply(API.eleFinalizar(A.t,t)).then(function(){ A.res=null; A.tab="historico"; adminRender(); toast("Eleição guardada no histórico. A urna está pronta para a próxima."); },function(){ b.disabled=false; b.textContent="Finalizar e guardar no histórico"; });
+  };
+  $$("[data-ed]").forEach(function(b){ b.onclick=function(){ b.disabled=true;
+    API.eleEdicao(A.t,+b.getAttribute("data-ed")).then(verEleicao,function(e){ b.disabled=false; toast(e.message); }); }; });
+}
+function verEleicao(ed){
+  var r=Object.assign({},ed.resultado||{candidatos:[]},{cfg:ed.cfg}), max=Math.max.apply(null,r.candidatos.map(function(c){return c.votos;}).concat([1]));
+  var rank=r.candidatos.map(function(c){
+    var chip=c.situacao==="Titular"?'<span class="chip tit">Titular</span>':(c.situacao==="Suplente"?'<span class="chip sup">Suplente</span>':'');
+    return '<div class="rk '+(c.situacao==="Titular"?"titular":"")+'"><div class="pos">'+c.pos+'º</div><img alt="" src="'+esc(c.foto||avatar(c.nome))+'"><div class="who"><span class="nn">'+esc(c.numero)+'</span><strong>'+esc(nUrna(c))+'</strong>'+chip+'<div class="muted small">'+esc([c.escala&&c.escala!==c.nome?c.nome:"",c.setor||""].filter(Boolean).join(" · "))+'</div><div class="tr"><i style="width:'+(c.votos/max*100).toFixed(1)+'%"></i></div></div>'+
+      '<div class="vt"><b>'+c.votos+'</b><span class="muted small">'+fmtPct(pct(c.votos,r.validos))+' dos válidos</span></div></div>';
+  }).join("");
+  var atas=(ed.atas||[]), ataTxt=atas.length?atas[atas.length-1].texto:ataTexto(r);
+  var vot=(ed.votantes||[]).map(function(v){ return '<tr><td class="mono">'+esc(v.matricula)+'</td><td>'+esc(v.nome)+'</td><td>'+esc(v.setor||"")+'</td><td class="mono" style="white-space:nowrap">'+esc(fmtDT(v.em))+'</td><td>'+esc(origemVoto(v))+'</td></tr>'; }).join("");
+  var log=(ed.log||[]).map(function(l){ return '<tr><td class="mono" style="white-space:nowrap">'+esc(fmtDT(l.em))+'</td><td>'+esc(l.usuario||"")+'</td><td><b>'+esc(l.acao)+'</b></td><td>'+esc(l.detalhe||"")+'</td></tr>'; }).join("");
+  $("#tabBody").innerHTML=
+    '<div class="row no-present" style="margin-bottom:12px"><button class="btn" type="button" id="hVolta">← Voltar ao histórico</button><button class="btn primary" type="button" id="hEdital">Imprimir resultado (edital)</button><button class="btn" type="button" id="hPrint">Imprimir esta página</button></div>'+
+    '<h2 class="present-title">'+esc(ed.titulo)+'</h2>'+
+    '<div class="muted small" style="margin-bottom:12px">Votação de '+esc(fmtDT(r.cfg.abertura)||"—")+' a '+esc(fmtDT(r.cfg.encerramento)||"—")+' · guardada no histórico em '+esc(fmtDT(ed.finalizadoEm))+'</div>'+
+    '<div class="kpis sect"><div class="card kpi"><div class="lbl">Participação</div><div class="v">'+fmtPct(r.participacao||0)+'</div><div class="small muted">'+(r.votantes||0)+' de '+(r.aptos||0)+' aptos</div></div>'+
+      '<div class="card kpi"><div class="lbl">Votos válidos</div><div class="v">'+(r.validos||0)+'</div></div>'+
+      '<div class="card kpi"><div class="lbl">Brancos</div><div class="v">'+(r.brancos||0)+'</div></div>'+
+      '<div class="card kpi"><div class="lbl">Nulos</div><div class="v">'+(r.nulos||0)+'</div></div></div>'+
+    '<div class="rank">'+rank+'</div>'+
+    '<div class="sect"><div class="note '+(r.integridade?'ok':'bad')+'">'+(r.integridade?'Conferência aprovada: '+r.total+' votos na urna = '+r.votantes+' votantes.':'Divergência registrada: '+r.total+' votos na urna e '+r.votantes+' votantes.')+
+      '<br><span class="small mono" style="word-break:break-all">Hash da urna: '+esc(r.cfg.hash||"—")+'</span></div></div>'+
+    (ed.canais?canaisHtml(ed.canais):'')+
+    '<div class="sect"><h3>Ata de apuração'+(atas.length?' (registrada em '+esc(fmtDT(atas[atas.length-1].em))+(atas.length>1?', versão '+atas.length:'')+')':' (gerada do resultado; nenhuma ata foi registrada)')+'</h3><div class="ata">'+esc(ataTxt)+'</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn" type="button" id="hAta">Copiar ata</button></div></div>'+
+    '<div class="sect"><h3>Quem votou ('+(ed.votantes||[]).length+')</h3><p class="muted small">Em quem cada pessoa votou nunca foi registrado.</p><div class="tbl-wrap"><table class="t"><thead><tr><th>Matrícula</th><th>Nome</th><th>Setor</th><th>Votou em</th><th>Origem</th></tr></thead><tbody>'+(vot||'<tr><td colspan="5" class="muted">Ninguém votou.</td></tr>')+'</tbody></table></div></div>'+
+    '<div class="sect"><h3>Registro da comissão</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>'+(log||'<tr><td colspan="4" class="muted">Sem registros.</td></tr>')+'</tbody></table></div></div>';
+  $("#hVolta").onclick=tabHistorico;
+  $("#hEdital").onclick=function(){ editalResultado(r); };
+  $("#hPrint").onclick=function(){ try{ window.print(); }catch(e){} };
+  $("#hAta").onclick=function(){ copyText(ataTxt); };
 }
 
 /* ---------- auditoria ----------
