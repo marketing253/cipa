@@ -43,7 +43,7 @@ function par_tabelas(): PDO {
 
 function par_cfg(): array {
     $c = kv_get('parodia', []) + ['titulo' => 'Concurso de Paródias da CIPA', 'tema' => 'Segurança no trabalho e no trânsito',
-        'inscricoes' => 'sim', 'inicio' => '', 'fim' => '', 'criterios' => PAR_CRITERIOS, 'urlPublica' => PAR_URL_PUBLICA];
+        'inscricoes' => 'sim', 'inicio' => '', 'fim' => '', 'criterios' => PAR_CRITERIOS, 'urlPublica' => (cliente_atual() ? url_base() : PAR_URL_PUBLICA)];
     if (!is_array($c['criterios']) || !$c['criterios']) $c['criterios'] = PAR_CRITERIOS;
     return $c;
 }

@@ -9,6 +9,7 @@ require dirname(__DIR__) . '/app/transferir.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+if ($msg = cliente_bloqueio()) { http_response_code(403); echo json_encode(['erro' => $msg], JSON_UNESCAPED_UNICODE); exit; }
 header('X-Content-Type-Options: nosniff');
 
 const PERMITIDAS = ['ballot', 'consultar', 'login', 'votar', 'adminLogin', 'adminSair', 'trocarSenha', 'adminData', 'adminVivo',
