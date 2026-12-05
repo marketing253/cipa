@@ -565,6 +565,13 @@ html.painel .submenu button{display:block;text-align:left;border:0;background:no
 html.painel .submenu button:hover{background:#e9ebf0;color:var(--ink)}
 html.painel .submenu button[aria-current="true"]{color:var(--ink);font-weight:600;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 html.painel .submenu .sub-vazio{font-size:.82rem;color:var(--muted);padding:6px 10px}
+.como{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}
+.como>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 20px;border-left:1px solid var(--line)}
+.como>div:first-child{border-left:0}
+.como b{font-weight:600}
+.como-link b.mono{font-size:1.02rem;word-break:break-all}
+.como-link .btn{margin-top:4px}
+@media (max-width:860px){.como{grid-template-columns:1fr}.como>div{border-left:0;border-top:1px solid var(--line)}.como>div:first-child{border-top:0}}
 .cbxl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 html.painel .menu .eu{margin-top:14px;padding:12px;border-top:1px solid var(--line);font-size:.8rem}
 html.painel .eleicao{border:0;border-radius:0;background:transparent;box-shadow:none;height:calc(100vh - 110px)}
@@ -1077,9 +1084,14 @@ function telaAcessos(){
         '<div class="stat" style="--c:#d29500"><span class="si">⚖️</span><div><b>'+jur.length+'</b><span class="l">jurados</span></div></div>'+
         '<div class="stat" style="--c:#5a6380"><span class="si">🛡️</span><div><b>'+esc(EU?EU.nome.split(" ")[0]:"—")+'</b><span class="l">conectado agora</span></div></div>'+
       '</div>'+
-      '<div class="card pad"><p class="muted" style="margin:0">Todo mundo entra em <b>'+esc(location.host)+'/admin</b> com a matrícula. '+
-        '<span class="nivel comissao">Comissão</span> vê tudo (eleição, paródias, presença e configuração) e entra com <b>senha pessoal</b>, criada no primeiro acesso. '+
-        '<span class="nivel jurado">Jurado</span> vê só a votação das paródias e entra com os <b>3 primeiros números do CPF</b>.</p></div>'+
+      '<div class="card como">'+
+        '<div class="como-link"><span class="lbl">Endereço do painel</span><b class="mono">'+esc(location.host)+'/admin</b><span class="small muted">Todos entram com a matrícula.</span>'+
+          '<button class="btn sm" type="button" id="cplink">Copiar link</button></div>'+
+        '<div class="como-niv"><span class="nivel comissao">Comissão</span><b>Vê tudo</b><span class="small">Eleição, paródias, presença, colaboradores e configuração.</span>'+
+          '<span class="small muted">Entra com a matrícula e uma senha pessoal, criada no primeiro acesso.</span></div>'+
+        '<div class="como-niv"><span class="nivel jurado">Jurado</span><b>Vê só a votação das paródias</b>'+
+          '<span class="small muted">Entra com a matrícula e os 3 primeiros números do CPF.</span></div>'+
+      '</div>'+
       '<form id="fa" class="card pad row" novalidate style="align-items:end"><label class="field" style="flex:1 1 180px;margin:0"><span>Matrícula</span><input id="am" inputmode="numeric" autocomplete="off"></label>'+
         '<label class="field" style="flex:0 1 200px;margin:0"><span>Nível de acesso</span><select id="an"><option value="comissao">Comissão</option><option value="jurado">Jurado</option></select></label>'+
         '<button class="btn primary" id="ab">Incluir</button></form><div id="erra"></div>'+
@@ -1137,6 +1149,7 @@ function telaAcessos(){
           return api("dadosImportar",AT,pac).then(function(r){ busy(b,false); toast("Dados importados."); telaAcessos(); });
         });
       }).catch(function(e){ busy(b,false); erroEm($("#errd"),e.message); }); };
+    $("#cplink").onclick=function(){ var l=location.origin+"/admin"; (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(function(){ toast("Link copiado."); },function(){ prompt("Copie o link:",l); }); };
     $("#fa").onsubmit=function(ev){ ev.preventDefault(); var b=$("#ab"), m=$("#am").value.trim(); if(!m){ erroEm($("#erra"),"Digite a matrícula."); return; }
       busy(b,true,"Incluindo…"); api("acessoIncluir",AT,m,$("#an").value).then(function(){ toast("Acesso incluído."); telaAcessos(); }).catch(function(e){ busy(b,false); erroEm($("#erra"),e.message); }); };
     app.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick=function(){
