@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Urna CIPA</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Inscrições e votação da CIPA 2026 da Auto Viação Redentor, pelo celular.">
 <meta property="og:type" content="website">
@@ -1198,7 +1199,7 @@ var A={t:null, d:null, tab:"painel", res:null, edit:null, confirm:null, q:""};
 function adminStart(){
   if(window.__EMBED__){   // o login é o do /admin (mesma aba, mesmo sessionStorage)
     document.body.classList.add("embed");
-    var tk=null; try{ tk=sessionStorage.getItem("par_adm"); }catch(e){}
+    var tk=null; try{ tk=sessionStorage.getItem("par_adm")||localStorage.getItem("par_adm"); }catch(e){}
     if(tk){ A.t=tk; return adminLoad(); }
     $("#app").innerHTML='<div class="card pad"><p>Sessão encerrada. Entre de novo no painel.</p></div>';
     try{ parent.postMessage({cipa:"sair"},location.origin); }catch(e){}
@@ -1222,7 +1223,9 @@ function adminLogout(){
   if(API.demo){ try{ if(location.hash) history.replaceState(null,"",location.pathname+location.search); }catch(e){} show("voter"); } else adminStart();
 }
 function adminLoad(){
-  API.adminData(A.t).then(function(d){ A.d=d; setHeader(d.cfg); adminRender(); }, function(e){ A.t=null;
+  API.adminData(A.t).then(function(d){ A.d=d; setHeader(d.cfg); adminRender(); }, function(e){
+    if(window.__EMBED__&&!/sess[aã]o/i.test(e.message||"")){ $("#app").innerHTML='<div class="card pad"><div class="note bad">'+esc(e.message||"Não foi possível carregar.")+'</div><button class="btn primary" type="button" id="denovo" style="margin-top:12px">Tentar de novo</button></div>'; $("#denovo").onclick=adminLoad; return; }
+    A.t=null;
     if(window.__EMBED__){ $("#app").innerHTML='<div class="card pad"><p>Sessão encerrada. Entre de novo no painel.</p></div>'; try{ parent.postMessage({cipa:"sair"},location.origin); }catch(x){} return; }
     toast(e.message); adminStart(); });
 }

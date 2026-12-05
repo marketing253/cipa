@@ -46,23 +46,23 @@ function api_acessoInicio($m): array {
     falha('Esta matrícula não tem acesso. Procure a comissão da CIPA.');
 }
 
-function acesso_sessao(array $c): array {
+function acesso_sessao(array $c, $manter = false): array {
     acesso_tabelas()->prepare('UPDATE comissao_acessos SET ultimo=? WHERE mnorm=?')->execute([agora(), $c['mnorm']]);
     registrar('Acesso da comissão', $c['matricula'] . ' – ' . $c['nome'] . ' · ' . ip(), $c['nome']);
-    return ['token' => sessao_nova('admin', 'c:' . $c['mnorm'], SESSAO_ADMIN), 'nivel' => 'comissao', 'nome' => $c['nome']];
+    return ['token' => sessao_nova('admin', 'c:' . $c['mnorm'], sessao_dur($manter)), 'nivel' => 'comissao', 'nome' => $c['nome']];
 }
 
-function api_acessoEntrar($m, $senha): array {
+function api_acessoEntrar($m, $senha, $manter = false): array {
     $c = comissao_por_mat($m) ?: falha('Esta matrícula não é da comissão.');
     colab_por_mat($m);
     acesso_trava($c['mnorm']);
     if ((string)$c['senha'] === '') falha('Crie sua senha primeiro.');
     if (!password_verify((string)$senha, $c['senha'])) { acesso_falhou($c['mnorm']); falha('Senha incorreta.'); }
-    return acesso_sessao($c);
+    return acesso_sessao($c, $manter);
 }
 
 /* 1º acesso (ou senha zerada pela comissão): confirma os 3 primeiros dígitos do CPF e cria a senha */
-function api_acessoCriarSenha($m, $cpf3, $senha): array {
+function api_acessoCriarSenha($m, $cpf3, $senha, $manter = false): array {
     $c = comissao_por_mat($m) ?: falha('Esta matrícula não é da comissão.');
     if ((string)$c['senha'] !== '') falha('Você já tem senha. Se esqueceu, peça para outra pessoa da comissão zerar.');
     $e = colab_por_mat($m) ?: falha('Matrícula não encontrada no cadastro de colaboradores.');
@@ -72,7 +72,7 @@ function api_acessoCriarSenha($m, $cpf3, $senha): array {
     if (mb_strlen((string)$senha) < SENHA_MIN) falha('A senha precisa de pelo menos ' . SENHA_MIN . ' caracteres.');
     acesso_tabelas()->prepare('UPDATE comissao_acessos SET senha=? WHERE mnorm=?')->execute([password_hash((string)$senha, PASSWORD_DEFAULT), $c['mnorm']]);
     registrar('Senha da comissão criada', $c['matricula'] . ' – ' . $c['nome'], $c['nome']);
-    return acesso_sessao($c);
+    return acesso_sessao($c, $manter);
 }
 
 /* =================== configuração (só comissão) =================== */

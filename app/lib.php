@@ -22,6 +22,7 @@ const VERIF = ['nenhuma' => '', 'cpf3' => '3 primeiros dígitos do CPF', 'nascim
 const TENTATIVAS_MATRICULA = 5; // erros de confirmação por matrícula a cada 15 min (3 dígitos = só mil combinações)
 const SESSAO_ELEITOR = 20 * 60;
 const SESSAO_ADMIN = 10 * 3600;
+const SESSAO_LONGA = 30 * 86400; // "manter conectado": 30 dias, renovados a cada uso
 const FOTO_MAX = 900000; // bytes do data URL (a tela grava 480x600 JPEG, ~60-120 KB)
 
 function pasta_dados(): string {
@@ -243,8 +244,11 @@ function sessao(string $tipo, $t): ?string {
 }
 function exige_admin($t): void {
     if (sessao('admin', $t) === null) falha('Sessão do administrador expirada.');
-    db()->prepare('UPDATE sessoes SET expira=? WHERE token=?')->execute([time() + SESSAO_ADMIN, $t]);
+    // sessão longa (manter conectado) renova por mais 30 dias; a curta, por mais 10 horas
+    db()->prepare('UPDATE sessoes SET expira=CASE WHEN expira-? > ? THEN ? ELSE ? END WHERE token=?')
+        ->execute([time(), SESSAO_ADMIN, time() + SESSAO_LONGA, time() + SESSAO_ADMIN, $t]);
 }
+function sessao_dur($manter): int { return $manter === true ? SESSAO_LONGA : SESSAO_ADMIN; }
 /* Atrás do proxy do EasyPanel (Traefik) o REMOTE_ADDR é o do proxy: o IP real é o último
    que o proxy acrescentou ao X-Forwarded-For (os anteriores podem ter vindo do próprio cliente). */
 function ip(): string {
@@ -369,7 +373,7 @@ function api_votar($t, $n, $totem = false, $aparelho = ''): array {
     } catch (Throwable $e) { $p->exec('ROLLBACK'); throw $e; }
 }
 
-function api_adminLogin($u, $s): array {
+function api_adminLogin($u, $s, $manter = false): array {
     $p = db();
     $p->prepare('DELETE FROM falhas WHERE em<?')->execute([time() - 900]);
     $st = $p->prepare('SELECT COUNT(*) FROM falhas WHERE ip=?'); $st->execute([ip()]);
@@ -385,7 +389,7 @@ function api_adminLogin($u, $s): array {
         falha('Usuário ou senha incorretos.');
     }
     registrar('Acesso do administrador', $ad['usuario'] . ' · ' . ip());
-    return ['token' => sessao_nova('admin', $ad['usuario'], SESSAO_ADMIN)];
+    return ['token' => sessao_nova('admin', $ad['usuario'], sessao_dur($manter))];
 }
 
 function api_adminSair($t): array { db()->prepare('DELETE FROM sessoes WHERE token=?')->execute([(string)$t]); return []; }

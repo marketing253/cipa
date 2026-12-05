@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Paródias da CIPA</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="description" content="Inscreva a paródia da sua equipe no concurso da CIPA da Auto Viação Redentor.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CIPA 2026 · Auto Viação Redentor">
@@ -222,6 +223,8 @@ html.redentor .card{border-top:4px solid var(--gold)}
 .ci-logo span::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);transform:translateX(-120%);animation:brilho 3.2s ease-in-out 1s infinite}
 @keyframes brilho{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
 .ci-ev{text-align:center} .ci-ev .lbl{color:var(--gold)} .ci-ev h2{font-size:1.55rem}
+.manter{display:flex;gap:10px;align-items:center;font-size:.92rem;color:var(--muted,#5b6275);cursor:pointer;user-select:none}
+.manter input{width:18px;height:18px;margin:0;flex:none;accent-color:#2f3a8f}
 .entra{animation:entra .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes entra{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
 .ok-anim{width:96px;height:96px;margin:0 auto;display:block}
@@ -679,7 +682,18 @@ function api(fn){
 var tt;
 function toast(m){ var t=$(".toast"); if(!t){ t=document.createElement("div"); t.className="toast"; document.body.appendChild(t); }
   t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(function(){ t.hidden=true; },3200); }
-function store(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k); if(v===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v); }catch(e){ return null; } }
+/* o login (par_adm, par_jur) fica no localStorage quando "Manter conectado" está marcado: sobrevive a atualizar e a fechar o navegador */
+function lembrar(v){ try{ if(v===undefined) return localStorage.getItem("par_manter")!=="0"; localStorage.setItem("par_manter",v?"1":"0"); }catch(e){ return false; } }
+function store(k,v){ try{ var login=k==="par_adm"||k==="par_jur";
+  if(v===undefined) return sessionStorage.getItem(k)||(login?localStorage.getItem(k):null);
+  if(v===null){ sessionStorage.removeItem(k); if(login) localStorage.removeItem(k); return; }
+  if(login&&lembrar()){ localStorage.setItem(k,v); sessionStorage.removeItem(k); } else { sessionStorage.setItem(k,v); if(login) localStorage.removeItem(k); }
+}catch(e){ return null; } }
+/* só a sessão vencida desconecta; erro de rede ou do servidor mantém o login e oferece tentar de novo */
+function sessaoCaiu(e){ return /sess[aã]o/i.test((e&&e.message)||""); }
+function falhaCarregar(e,denovo){ toast(e.message); app.innerHTML='<div class="narrow"><div class="card pad stack"><div class="note bad">'+esc(e.message||"Não foi possível carregar.")+'</div><button class="btn primary" id="denovo">Tentar de novo</button></div></div>'; $("#denovo").onclick=denovo; }
+function caixaManter(){ return '<label class="manter"><input type="checkbox" id="manter"'+(lembrar()?' checked':'')+'> <span>Manter conectado neste aparelho</span></label>'; }
+function manter(){ var c=$("#manter"); if(c) lembrar(c.checked); return !!(c&&c.checked); }
 
 /* ---------- ícones do painel ----------
    No /admin os emojis viram ícones de traço (desenho no estilo Lucide). Fica num lugar só: o texto das telas
@@ -919,11 +933,11 @@ function telaLoginJuri(modo){
   modo=modo||"jurado";
   app.innerHTML='<div class="narrow"><div class="card pad stack">'+
     (PAGE==="presenca"?'':'<div class="tabs" role="group"><button data-m="jurado" aria-pressed="'+(modo==="jurado")+'">Sou jurado</button><button data-m="comissao" aria-pressed="'+(modo==="comissao")+'">Comissão da CIPA</button></div>')+
-    '<div id="caixa" class="stack"></div></div></div>';
+    '<div id="caixa" class="stack"></div>'+caixaManter()+'</div></div>';
   app.querySelectorAll(".tabs button").forEach(function(b){ b.onclick=function(){ telaLoginJuri(b.dataset.m); }; });
   if(modo==="jurado"){
     doisPassos($("#caixa"),'<h2>Área dos jurados</h2>',"Entrar",function(m,c){
-      return api("parJuradoLogin",m,c).then(function(r){ JT=r.token; store("par_jur",JT); return carregarJurado(); }); });
+      manter(); return api("parJuradoLogin",m,c).then(function(r){ JT=r.token; store("par_jur",JT); return carregarJurado(); }); });
     return;
   }
   $("#caixa").innerHTML='<h2>Comissão</h2><form id="f" class="stack" novalidate><label class="field"><span>Usuário</span><input id="usu" autocomplete="username" value="admin"></label>'+
@@ -931,7 +945,7 @@ function telaLoginJuri(modo){
     '<p class="small muted" style="margin:0">Mesmo usuário e senha do /admin da urna.</p>';
   $("#sen").focus();
   $("#f").onsubmit=function(ev){ ev.preventDefault(); var b=$("#go"); busy(b,true,"Entrando…");
-    api("adminLogin",$("#usu").value,$("#sen").value).then(function(r){ AT=r.token; store("par_adm",AT); return PAGE==="presenca"?carregarPresenca():carregarAdmin(); })
+    api("adminLogin",$("#usu").value,$("#sen").value,manter()).then(function(r){ AT=r.token; store("par_adm",AT); return PAGE==="presenca"?carregarPresenca():carregarAdmin(); })
       .catch(function(e){ busy(b,false); erroEm($("#err"),e.message); });
   };
 }
@@ -945,7 +959,7 @@ var MENU=[["eleicao","🗳️","Eleição da CIPA","Candidatos, votação e resu
 function telaLoginAdmin(){
   app=RAIZ; quem(""); document.documentElement.classList.remove("painel");
   app.innerHTML='<div class="narrow"><div class="card pad stack entra"><div><div class="lbl">Painel da CIPA</div><h2 style="margin-top:4px">Entrar</h2>'+
-    '<p class="muted" style="margin:6px 0 0">Comissão e jurados entram aqui com a matrícula.</p></div><div id="caixa" class="stack"></div>'+
+    '<p class="muted" style="margin:6px 0 0">Comissão e jurados entram aqui com a matrícula.</p></div><div id="caixa" class="stack"></div>'+caixaManter()+
     '<button class="btn sm ghost" id="admusr" style="align-self:center">Entrar como administrador (usuário e senha)</button></div></div>';
   $("#admusr").onclick=loginAdminUsuario;
   passo1();
@@ -963,14 +977,14 @@ function telaLoginAdmin(){
         '<label class="field"><span>3 primeiros números do CPF</span><input id="cpf" inputmode="numeric" maxlength="3" autocomplete="off"></label><div id="err"></div><button class="btn primary lg" id="b2">Entrar</button>'+volta+'</form>';
       $("#cpf").focus();
       $("#f2").onsubmit=function(ev){ ev.preventDefault(); var b=$("#b2"); busy(b,true,"Entrando…");
-        api("parJuradoLogin",m,$("#cpf").value).then(function(x){ JT=x.token; store("par_jur",JT); return carregarJurado(); }).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+        manter(); api("parJuradoLogin",m,$("#cpf").value).then(function(x){ JT=x.token; store("par_jur",JT); return carregarJurado(); }).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
     } else if(r.temSenha){
       $("#caixa").innerHTML='<form id="f2" class="stack" novalidate><div class="small muted">Passo 2 de 2 · <span class="nivel comissao">Comissão</span></div><h3 style="margin:0">Olá, '+esc(r.nome)+'</h3>'+
         '<label class="field"><span>Sua senha</span><input id="sen" type="password" autocomplete="current-password"></label><div id="err"></div><button class="btn primary lg" id="b2">Entrar</button>'+volta+
         '<p class="small muted" style="margin:0">Esqueceu a senha? Peça para outra pessoa da comissão zerar em Configuração.</p></form>';
       $("#sen").focus();
       $("#f2").onsubmit=function(ev){ ev.preventDefault(); var b=$("#b2"); busy(b,true,"Entrando…");
-        api("acessoEntrar",m,$("#sen").value).then(entrouComissao).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+        api("acessoEntrar",m,$("#sen").value,manter()).then(entrouComissao).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
     } else {
       $("#caixa").innerHTML='<form id="f2" class="stack" novalidate><div class="small muted">Primeiro acesso · <span class="nivel comissao">Comissão</span></div><h3 style="margin:0">Olá, '+esc(r.nome)+'! Crie sua senha</h3>'+
         '<label class="field"><span>3 primeiros números do CPF</span><input id="cpf" inputmode="numeric" maxlength="3" autocomplete="off"></label>'+
@@ -980,7 +994,7 @@ function telaLoginAdmin(){
       $("#f2").onsubmit=function(ev){ ev.preventDefault(); var b=$("#b2");
         if($("#sen").value!==$("#sen2").value){ erroEm($("#err"),"As duas senhas não são iguais."); return; }
         busy(b,true,"Criando…");
-        api("acessoCriarSenha",m,$("#cpf").value,$("#sen").value).then(entrouComissao).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+        api("acessoCriarSenha",m,$("#cpf").value,$("#sen").value,manter()).then(entrouComissao).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
     }
     $("#volta").onclick=passo1;
   }
@@ -990,7 +1004,7 @@ function loginAdminUsuario(){
     '<label class="field"><span>Senha</span><input id="sen" type="password" autocomplete="current-password"></label><div id="err"></div><button class="btn primary lg" id="go">Entrar</button></form>';
   $("#admusr").hidden=true; $("#sen").focus();
   $("#f").onsubmit=function(ev){ ev.preventDefault(); var b=$("#go"); busy(b,true,"Entrando…");
-    api("adminLogin",$("#usu").value,$("#sen").value).then(function(r){ entrouComissao({token:r.token,nome:"Administrador"}); }).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
+    api("adminLogin",$("#usu").value,$("#sen").value,manter()).then(function(r){ entrouComissao({token:r.token,nome:"Administrador"}); }).catch(function(e){ busy(b,false); erroEm($("#err"),e.message); }); };
 }
 function entrouComissao(r){ AT=r.token; store("par_adm",AT); EU={nome:r.nome||"Comissão"}; montarPainel(); }
 function montarPainel(){
@@ -1259,8 +1273,8 @@ function baixarFluxo(d){
   var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(wf,null,2)],{type:"application/json"}));
   a.download="cipa-admitidos-demitidos.n8n.json"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
 }
-function carregarJurado(){ return api("parJuradoDados",JT).then(function(d){ DADOS=d; telaJurado(); }).catch(function(e){ store("par_jur",null); JT=null; toast(e.message); telaLoginJuri(); }); }
-function carregarAdmin(){ return api("parAdmin",AT).then(function(d){ DADOS=d; telaAdmin(); }).catch(function(e){ store("par_adm",null); AT=null; toast(e.message); telaLoginJuri("comissao"); }); }
+function carregarJurado(){ return api("parJuradoDados",JT).then(function(d){ DADOS=d; telaJurado(); }).catch(function(e){ if(!sessaoCaiu(e)) return falhaCarregar(e,carregarJurado); store("par_jur",null); JT=null; toast(e.message); telaLoginJuri(); }); }
+function carregarAdmin(){ return api("parAdmin",AT).then(function(d){ DADOS=d; telaAdmin(); }).catch(function(e){ if(!sessaoCaiu(e)) return falhaCarregar(e,carregarAdmin); store("par_adm",null); AT=null; toast(e.message); telaLoginJuri("comissao"); }); }
 
 function contagem(lista){ var c={todas:lista.length,pendente:0,aprovada:0,recusada:0}; lista.forEach(function(p){ c[p.status]++; }); return c; }
 function filtros(lista,render){
@@ -1743,7 +1757,7 @@ function telaCheckin(){
 /* comissão */
 var PRE=null, CAM=null, ULT={t:"",em:0}, HIST=false, EST={ordem:"qtd",zeros:false};
 function carregarPresenca(ev){ return api("preDados",AT,ev||(PRE&&PRE.evento)||null).then(function(d){ PRE=d; telaPresenca(); })
-  .catch(function(e){ store("par_adm",null); AT=null; toast(e.message); telaLoginJuri("comissao"); }); }
+  .catch(function(e){ if(!sessaoCaiu(e)) return falhaCarregar(e,function(){ carregarPresenca(ev); }); store("par_adm",null); AT=null; toast(e.message); telaLoginJuri("comissao"); }); }
 function evAtual(){ return PRE.eventos.find(function(e){ return e.id===PRE.evento; })||null; }
 
 function telaPresenca(){
