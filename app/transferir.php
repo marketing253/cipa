@@ -38,17 +38,69 @@ function api_dadosResumo($t): array {
 
 function api_dadosExportar($t): array {
     exige_admin($t);
+    registrar('Dados exportados', 'Paródias, presença, colaboradores e acessos (a eleição não vai no arquivo)');
+    return transf_pacote();
+}
+
+function transf_pacote(): array {
     $p = transf_tabelas(); $tab = [];
     foreach (array_keys(TRANSF_TABELAS) as $nome) $tab[$nome] = $p->query("SELECT * FROM $nome")->fetchAll();
     $kv = [];
     foreach (TRANSF_KV as $k) { $v = kv_get($k, null); if ($v !== null) $kv[$k] = $v; }
-    registrar('Dados exportados', 'Paródias, presença, colaboradores e acessos (a eleição não vai no arquivo)');
     return ['tipo' => 'cipa-transferencia', 'versao' => 1, 'origem' => url_base(), 'em' => agora(),
             'nomes' => TRANSF_TABELAS, 'contagem' => array_map('count', $tab), 'tabelas' => $tab, 'kv' => $kv];
 }
 
+/* ---------- puxar direto de outro servidor, sem arquivo ----------
+   Na origem a comissão gera um código (vale 30 min e uma vez só); no destino cola o endereço e o código. */
+const TRANSF_VALIDADE = 1800;
+
+function api_dadosGerarCodigo($t): array {
+    exige_admin($t);
+    $cod = implode('-', str_split(strtoupper(bin2hex(random_bytes(6))), 4));
+    kv_set('transf_codigo', ['hash' => hash('sha256', $cod), 'expira' => time() + TRANSF_VALIDADE]);
+    registrar('Código de transferência gerado', 'Vale 30 minutos, uma vez');
+    return ['codigo' => $cod, 'minutos' => TRANSF_VALIDADE / 60, 'endereco' => url_base()];
+}
+
+/* chamado pelo servidor de destino (sem login: o código é a autorização) */
+function api_dadosPuxar($cod): array {
+    $p = db(); $k = 'transf:' . ip();
+    $p->prepare('DELETE FROM falhas WHERE em<?')->execute([time() - 900]);
+    $st = $p->prepare('SELECT COUNT(*) FROM falhas WHERE ip=?'); $st->execute([$k]);
+    if ((int)$st->fetchColumn() >= 6) falha('Muitas tentativas. Aguarde 15 minutos.');
+    $c = kv_get('transf_codigo', []);
+    $cod = strtoupper(trim((string)$cod));
+    if (!$c || time() > (int)$c['expira'] || !hash_equals((string)$c['hash'], hash('sha256', $cod))) {
+        $p->prepare('INSERT INTO falhas(ip,em) VALUES(?,?)')->execute([$k, time()]);
+        falha('Código inválido ou vencido. Gere outro no servidor de origem.');
+    }
+    kv_set('transf_codigo', []);   // uma vez só
+    registrar('Dados enviados para outro servidor', 'Pelo código de transferência');
+    return transf_pacote();
+}
+
+function api_dadosPuxarDe($t, $endereco, $cod): array {
+    exige_admin($t);
+    $u = rtrim(trim((string)$endereco), '/');
+    if (!preg_match('#^https://[a-z0-9.-]+(:\d+)?$#i', $u)) falha('Endereço inválido. Ex.: https://cipa-teste.seudominio.com.br');
+    if (rtrim(url_base(), '/') === $u) falha('Esse é o endereço deste mesmo servidor. Use o endereço do servidor de origem.');
+    $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n",
+        'content' => json_encode(['fn' => 'dadosPuxar', 'args' => [(string)$cod]]), 'timeout' => 50, 'ignore_errors' => true]]);
+    $r = @file_get_contents($u . '/api.php', false, $ctx);
+    if ($r === false) falha('Não consegui falar com ' . $u . '. Confira o endereço.');
+    $pac = json_decode($r, true);
+    if (!is_array($pac)) falha('O endereço respondeu, mas não parece ser o sistema da CIPA atualizado.');
+    if (isset($pac['erro'])) falha('Servidor de origem: ' . $pac['erro']);
+    return transf_importar($pac);
+}
+
 function api_dadosImportar($t, $pacote): array {
     exige_admin($t);
+    return transf_importar($pacote);
+}
+
+function transf_importar($pacote): array {
     $pacote = is_array($pacote) ? $pacote : [];
     if (($pacote['tipo'] ?? '') !== 'cipa-transferencia' || (int)($pacote['versao'] ?? 0) !== 1 || !is_array($pacote['tabelas'] ?? null))
         falha('Arquivo inválido. Use o arquivo gerado em "Exportar dados" no outro servidor.');

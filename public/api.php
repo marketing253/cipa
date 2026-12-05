@@ -17,7 +17,7 @@ const PERMITIDAS = ['ballot', 'consultar', 'login', 'votar', 'adminLogin', 'admi
     // histórico das eleições
     'eleFinalizar', 'eleEdicao',
     // trazer paródias, presença e colaboradores de outro servidor (cipa-teste → cipa)
-    'dadosResumo', 'dadosExportar', 'dadosImportar',
+    'dadosResumo', 'dadosExportar', 'dadosImportar', 'dadosGerarCodigo', 'dadosPuxar', 'dadosPuxarDe',
     // concurso de paródias
     'parInfo', 'parConsultar', 'parSalvar', 'parJuradoLogin', 'parJuradoDados', 'parValidar', 'parNota',
     'parAdmin', 'parFinalizar', 'parEdicao', 'parSaveCfg', 'parJurado', 'parExcluir',

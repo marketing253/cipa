@@ -835,13 +835,32 @@ function telaAcessos(){
         '<p class="small muted" style="margin:0">Para juntar dois sistemas: no servidor de origem clique em <b>Exportar dados</b> e baixe o arquivo; aqui, clique em <b>Importar arquivo</b>. '+
         'Vão as paródias (concurso atual e histórico, notas e fotos), a presença (eventos, check-ins e brindes), o cadastro de colaboradores, os acessos da comissão e as configurações dessas partes. '+
         '<b>A eleição não vai e não é alterada.</b> O arquivo tem a senha da caixa de e-mail do RH: apague depois de importar.</p>'+
-        '<div class="row"><button class="btn" id="dexp">⬇️ Exportar dados</button><button class="btn" id="dimp">⬆️ Importar arquivo</button><input type="file" id="dfile" accept=".json,application/json" hidden></div><div id="errd"></div></div>'+
+        '<div class="stack" style="gap:8px;border-top:1px solid #0001;padding-top:10px"><b>Sem arquivo: puxar direto</b>'+
+          '<div class="small muted">1) No servidor de origem, clique em <b>Gerar código</b>. 2) Aqui, cole o endereço da origem e o código e clique em <b>Puxar dados</b>.</div>'+
+          '<div class="row"><button class="btn" id="dcod">🔑 Gerar código (para outro servidor puxar daqui)</button></div><div id="dcodv"></div>'+
+          '<form id="dpux" class="row" novalidate style="align-items:end"><label class="field" style="flex:2 1 240px;margin:0"><span>Endereço do servidor de origem</span><input id="durl" placeholder="https://..." autocomplete="off" inputmode="url"></label>'+
+          '<label class="field" style="flex:1 1 160px;margin:0"><span>Código</span><input id="dcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off"></label>'+
+          '<button class="btn primary" id="dpb">Puxar dados</button></form></div>'+
+        '<div class="stack" style="gap:8px;border-top:1px solid #0001;padding-top:10px"><b>Por arquivo</b>'+
+        '<div class="row"><button class="btn" id="dexp">⬇️ Exportar dados</button><button class="btn" id="dimp">⬆️ Importar arquivo</button><input type="file" id="dfile" accept=".json,application/json" hidden></div></div><div id="errd"></div></div>'+
     '</div>';
     $("#dexp").onclick=function(){ var b=this; busy(b,true,"Exportando…");
       api("dadosExportar",AT).then(function(x){ busy(b,false);
         var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(x)],{type:"application/json"}));
         a.download="cipa-dados-"+location.host.split(".")[0]+"-"+new Date().toISOString().slice(0,10)+".json"; document.body.appendChild(a); a.click(); a.remove();
         toast("Arquivo baixado."); }).catch(function(e){ busy(b,false); erroEm($("#errd"),e.message); }); };
+    $("#dcod").onclick=function(){ var b=this; busy(b,true,"Gerando…");
+      api("dadosGerarCodigo",AT).then(function(x){ busy(b,false);
+        $("#dcodv").innerHTML='<div class="note info">Endereço deste servidor: <b>'+esc(x.endereco.replace(/\/$/,""))+'</b><br>Código: <b style="font-size:1.3em;letter-spacing:.06em">'+esc(x.codigo)+'</b><br><span class="small">Vale '+x.minutos+' minutos e uma vez só. Cole os dois no servidor de destino.</span></div>';
+      }).catch(function(e){ busy(b,false); erroEm($("#errd"),e.message); }); };
+    $("#dpux").onsubmit=function(ev){ ev.preventDefault(); var b=$("#dpb"), u=$("#durl").value.trim(), c=$("#dcode").value.trim();
+      if(!u||!c){ erroEm($("#errd"),"Preencha o endereço e o código."); return; }
+      if(!confirm("Puxar os dados de "+u+"?\n\nParódias, presença e colaboradores daqui são TROCADOS pelos de lá. Os acessos da comissão se somam. A eleição não muda.")) return;
+      busy(b,true,"Puxando…");
+      api("dadosPuxarDe",AT,u,c).then(function(r){ busy(b,false);
+        var nomes={parodias:"paródias",parodia_edicoes:"concursos no histórico",presenca_eventos:"eventos",presencas:"check-ins",sorteios:"brindes sorteados",colaboradores:"colaboradores",comissao_acessos:"acessos da comissão"};
+        toast("Dados puxados: "+Object.keys(nomes).map(function(k){ return (r.contagem[k]||0)+" "+nomes[k]; }).join(", ")+"."); telaAcessos();
+      }).catch(function(e){ busy(b,false); erroEm($("#errd"),e.message); }); };
     $("#dimp").onclick=function(){ $("#dfile").value=""; $("#dfile").click(); };
     $("#dfile").onchange=function(){ var f=this.files[0]; if(!f) return; var b=$("#dimp");
       f.text().then(function(txt){ var pac; try{ pac=JSON.parse(txt); }catch(e){ throw new Error("Esse arquivo não é o exportado pelo sistema."); }

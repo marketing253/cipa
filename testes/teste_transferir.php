@@ -54,5 +54,15 @@ api_dadosImportar($A, $pac);
 t('importar de novo não duplica', n('presencas') === 1 && n('comissao_acessos') === 2);
 t('arquivo errado dá erro', erro(fn() => api_dadosImportar($A, ['tipo' => 'outra coisa'])) !== '');
 
+// puxar direto: código vale uma vez, errado é recusado, endereço precisa ser https
+t('sem código não puxa', erro(fn() => api_dadosPuxar('AAAA-BBBB-CCCC')) !== '');
+$cod = api_dadosGerarCodigo($A)['codigo'];
+t('código no formato XXXX-XXXX-XXXX', (bool)preg_match('/^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/', $cod));
+t('código errado não puxa', erro(fn() => api_dadosPuxar('0000-0000-0000')) !== '');
+$pk = api_dadosPuxar(strtolower($cod));
+t('código certo devolve o pacote', $pk['tipo'] === 'cipa-transferencia' && $pk['contagem']['presencas'] === 1);
+t('código vale uma vez', erro(fn() => api_dadosPuxar($cod)) !== '');
+t('endereço http recusado', erro(fn() => api_dadosPuxarDe($A, 'http://exemplo.com', $cod)) !== '');
+
 echo "$ok ok, $ko falha(s)\n";
 exit($ko ? 1 : 0);
